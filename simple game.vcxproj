@@ -212,6 +212,7 @@ sfml-window-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="AssetManager.cpp" />
     <ClCompile Include="BaseButton.cpp" />
     <ClCompile Include="BasicButton.cpp" />
     <ClCompile Include="baseMenu.cpp" />
@@ -219,6 +220,7 @@ sfml-window-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
     <ClCompile Include="BasicMenu.cpp" />
     <ClCompile Include="BasicMenuTests.cpp" />
     <ClCompile Include="commonFunctions.cpp" />
+    <ClCompile Include="FontManager.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="Grid.cpp" />
     <ClCompile Include="Item.cpp" />
@@ -236,16 +238,19 @@ sfml-window-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug-Test|Win32'">false</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
     </ClCompile>
+    <ClCompile Include="TextureManager.cpp" />
     <ClCompile Include="Tile.cpp" />
     <ClCompile Include="UIComponent.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="AssetManager.h" />
     <ClInclude Include="BaseButton.h" />
     <ClInclude Include="BasicButton.h" />
     <ClInclude Include="baseMenu.h" />
     <ClInclude Include="BasicButtonTests.h" />
     <ClInclude Include="BasicMenu.h" />
     <ClInclude Include="BasicMenuTests.h" />
+    <ClInclude Include="FontManager.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="commonFunctions.h" />
     <ClInclude Include="GameModes.h" />
@@ -258,8 +263,13 @@ sfml-window-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
     <ClInclude Include="MapCSVExporter.h" />
     <ClInclude Include="Organism.h" />
     <ClInclude Include="StorageContainer.h" />
+    <ClInclude Include="TextureManager.h" />
     <ClInclude Include="Tile.h" />
     <ClInclude Include="UIComponent.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="AGENTS.md" />
+    <None Include="CODE_REVIEW_SUGGESTIONS.md" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

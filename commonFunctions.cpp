@@ -15,16 +15,8 @@ bool includes(std::vector<Tile>& set, Tile& object) {
 }
 
 //Other way to check if tile is includes
-bool includesTile( std::vector<Tile*> set, Tile* object ) {
-	if (set[0] == nullptr && set.size() == 1) {
-		return false;
-	}
-	for (int i = 0; i < set.size() ; i++) {
-		if (set[i]->xRow == object->xRow && set[i]->yRow == object->yRow) {
-			return true;
-		}
-	}
-	return false;
+bool includesTile( const std::vector<Tile*>& set, const Tile* object ) {
+	return std::find(set.begin(), set.end(), object) != set.end();
 }
 
 

@@ -4,7 +4,7 @@
 #include "Game.h"
 
 // --------------------- Actions --------------------
-bool includesTile(std::vector<Tile*> set, Tile* object);
+bool includesTile(const std::vector<Tile*>& set, const Tile* object);
 
 bool includes(std::vector<Tile>& set, Tile& object);
 

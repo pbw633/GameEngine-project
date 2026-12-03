@@ -69,6 +69,7 @@ public:
 	void resizeButton(float sizeFactor);
 
 	void draw(sf::RenderTarget& window) override;
+	
 
 private:
 	// ------------------ variables ------------------
@@ -79,6 +80,7 @@ private:
 	sf::Texture buttonTexture;
 	sf::Sprite buttonSprite;
 
+	
 
 	
 };

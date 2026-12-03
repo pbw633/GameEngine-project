@@ -68,7 +68,9 @@ void BaseButton::setSize(sf::Vector2f dim) {
 	// placeholder;
 }
 
-
+void BaseButton::setShowButtonStatus(bool status) {
+	this->showButtonShape = status;
+}
 // ------------------ Getters ------------------
 sf::Text& BaseButton::getText() {
 	return this->buttonText;
@@ -84,13 +86,16 @@ sf::Vector2f BaseButton::getTextPosition() {
 	return this->buttonText.getPosition();
 }
 
+sf::Vector2f BaseButton::getSize() {
+	return sf::Vector2f(0, 0);
+}
 
 bool BaseButton::getToggleState() {
 	return togleState;
 }
 
-sf::Vector2f BaseButton::getSize() {
-	return sf::Vector2f(0, 0);
+bool BaseButton::getShowButtonShapeState() {
+	return showButtonShape;
 }
 
 // ------------------ Actions ------------------
@@ -108,6 +113,10 @@ void BaseButton::isToggled(sf::Vector2i mousePos) {
 	if (containsPoint(mousePos)) {
 		togleState = !togleState;
 	}
+}
+
+void BaseButton::toggleShowButtonShape() {
+	showButtonShape != showButtonShape;
 }
 
 void BaseButton::executeButtonMethod() {

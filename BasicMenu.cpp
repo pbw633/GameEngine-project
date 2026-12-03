@@ -24,11 +24,11 @@ void BasicMenu::initButtons() {
 	
 	exitButton->initTextColor(sf::Color::Black);
 	exitButton->initTextSize(20);
-	exitButton->initText("Test Of button");
+	exitButton->initText(" Exit ");
 
 	sf::Vector2f pos = sf::Vector2f(exitButton->getButtonPosition()) 
 						+ sf::Vector2f(exitButton->getSize().x/2, exitButton->getSize().y / 2) 
-							- sf::Vector2f(exitButton->getText().getGlobalBounds().getSize().x/2, exitButton->getText().getGlobalBounds().getSize().y / 2);
+							- sf::Vector2f(exitButton->getText().getGlobalBounds().getSize().x/2, exitButton->getText().getGlobalBounds().getSize().y  );
 	exitButton->initTextPosition( pos );
 	this->addButton(std::move(exitButton) );
 }
@@ -41,8 +41,9 @@ void BasicMenu::setMenuPosition(sf::Vector2f position) {
 	if (0 < this->getButtons().size()) {
 		float placementY = 0;
 		for (int i = 0; i < numOfButtons; i++) {
+
 			sf::Vector2f position = sf::Vector2f(this->getCenterSprite().getTextureRect().getPosition().x + (this->getCenterSprite().getTextureRect().getSize().y * this->getCenterSprite().getScale().x/2), 
-													this->getCenterSprite().getTextureRect().getPosition().y + this->getButtons()[i]->getSize().y * this->getCenterSprite().getScale().y / 2);
+													this->getCenterSprite().getTextureRect().getPosition().y + this->getButtons()[i]->getSize().y * this->getCenterSprite().getScale().y/2);
 			
 			this->getButtons()[i]->setPosition(position);
 		}
@@ -143,13 +144,26 @@ void BasicMenu::calculateCenter() {
 
 void BasicMenu::toggleMenuStatus() {
 	this->setToggleMenuStatus( !(this->getToggleState())) ;
+
 	if ( !(this->getToggleState()) ) {
 		this->showSpritePartition = false;
+		
+		int numOfButtons = this->getButtons().size();
+		for (int i = 0; i < numOfButtons; i++) {
+			this->getButtons()[i]->setShowButtonStatus(false);
+		}
 	}
 }
 
-void BasicMenu::toggleSpritePartition() {
+void BasicMenu::toggleMenuDecomposition() {
 	this->showSpritePartition = !(this->showSpritePartition);
+
+	int numOfButtons = this->getButtons().size();
+	if (0 < numOfButtons) {
+		for (int i = 0; i < numOfButtons; i++) {
+			this->getButtons()[i]->setShowButtonStatus(!this->getButtons()[i]->getShowButtonShapeState() );
+		}
+	}
 }
 
 void BasicMenu::handleByDrag(sf::Vector2i point) {
@@ -165,8 +179,12 @@ void BasicMenu::handleByDrag(sf::Vector2i point) {
 	}
 }
 
-void BasicMenu::handleButtonsPressed(sf::Vector2i mousePos) {
+bool BasicMenu::handleButtonsPressed(sf::Vector2i mousePos) {
 	// This Method is used for what should happen then the menu is pressed
+	if (!this->getToggleState()) {
+		return false;
+	}
+
 	if ( this->containsPoint( mousePos ) ) {
 		std::cout << "mouse Pressed inside Menu" << "\n";
 		int numOfButtons = this->getButtons().size();
@@ -175,6 +193,7 @@ void BasicMenu::handleButtonsPressed(sf::Vector2i mousePos) {
 				if (this->getButtons()[i]->containsPoint(mousePos)) {
 					std::cout << "mouse Pressed inside button" << "\n";
 					this->getButtons()[i]->executeButtonMethod();
+					return true;
 				}
 			}
 		}

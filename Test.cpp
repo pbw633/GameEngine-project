@@ -1,7 +1,10 @@
 #pragma once
 #include <iostream>
 #include <cassert>
+#include <cmath>
+#include <fstream>
 #include <functional>
+#include <sstream>
 #include "Heap.h"
 #include "Organism.h"
 #include "StorageContainer.h"
@@ -19,6 +22,11 @@ This is a list of tests that should be done:
 - splitt tthis file up into several files for each class that should be tested
 */
 int failedTests = 0;
+
+bool approximatelyEqual(float actual, float expected) {
+	constexpr float tolerance = 0.0001f;
+	return std::fabs(actual - expected) <= tolerance;
+}
 
 void runTest(const std::string& testName, std::function<void()> testFunc) {
 	try {
@@ -63,11 +71,11 @@ std::vector<std::vector<Tile>> declareTestGrid(int rows,int cols) {
 void minHeapInsertTest() {
 	//Setup
 	std::vector<std::vector<Tile>> grid = declareTestGrid(4);
-	grid[0][0].f = 3;
-	grid[1][0].f = 2;
-	grid[2][0].f = 5;
-	grid[3][0].f = 1;
-	std::vector<int> expectedValues = { 1,2,5,3 };
+	grid[0][0].f = 3.25f;
+	grid[1][0].f = 2.5f;
+	grid[2][0].f = 5.75f;
+	grid[3][0].f = 1.125f;
+	std::vector<float> expectedValues = { 1.125f, 2.5f, 5.75f, 3.25f };
 
 	Min_heap sorter;
 
@@ -86,7 +94,7 @@ void minHeapInsertTest() {
 	}
 
 	for (int i = 0; i < lengthOfHeap; i++) {
-		if ( (int)sorter.heap[i]->f != expectedValues[i] ) {
+		if (!approximatelyEqual(sorter.heap[i]->f, expectedValues[i])) {
 			throw std::runtime_error("heap is not as expected");
 		}
 	}
@@ -99,9 +107,9 @@ void minHeapInsertTest() {
 void delMinTestOneElement() {
 	// Setup
 	std::vector<std::vector<Tile>> grid = declareTestGrid(4);
-	grid[0][0].f = 3;
+	grid[0][0].f = 3.125f;
 	Min_heap sorter;
-	
+
 	// Act
 	std::vector<Tile*> heapBeforeInsert = sorter.heap;
 	int lengthBeforeInsert = sorter.heap.size();
@@ -123,7 +131,7 @@ void delMinTestOneElement() {
 		throw std::runtime_error("heap size mismatch");
 	}
 
-	if ((int) minimumTile->f != 3) {
+	if (!approximatelyEqual(minimumTile->f, 3.125f)) {
 		throw std::runtime_error("Wrong tile-value returned");
 	}
 	
@@ -135,11 +143,11 @@ void delMinTestOneElement() {
 void changeFValueToLessThanParentTest() {
 	//Setup
 	std::vector<std::vector<Tile>> grid = declareTestGrid(4);
-	grid[0][0].f = 3;
-	grid[1][0].f = 2;
-	grid[2][0].f = 5;
-	grid[3][0].f = 1;
-	std::vector<int> expectedValues = {0, 2, 1,3 };
+	grid[0][0].f = 3.25f;
+	grid[1][0].f = 2.5f;
+	grid[2][0].f = 5.75f;
+	grid[3][0].f = 1.125f;
+	std::vector<float> expectedValues = { 0.25f, 2.5f, 1.125f, 3.25f };
 
 	Min_heap sorter;
 
@@ -149,7 +157,7 @@ void changeFValueToLessThanParentTest() {
 	sorter.insert(&grid[2][0]);
 	sorter.insert(&grid[3][0]);
 
-	sorter.changeFValue(2,0);
+	sorter.changeFValue(2, 0.25f);
 
 	int lengthOfHeap = sorter.heap.size();
 
@@ -160,7 +168,7 @@ void changeFValueToLessThanParentTest() {
 	}
 
 	for (int i = 0; i < lengthOfHeap; i++) {
-		if ((int)sorter.heap[i]->f != expectedValues[i]) {
+		if (!approximatelyEqual(sorter.heap[i]->f, expectedValues[i])) {
 			throw std::runtime_error("heap is not as expected");
 		}
 	}
@@ -168,12 +176,12 @@ void changeFValueToLessThanParentTest() {
 void changeFValueToMoreThanParentTest() {
 	//Setup
 	std::vector<std::vector<Tile>> grid = declareTestGrid(5);
-	grid[0][0].f = 3;
-	grid[1][0].f = 2;
-	grid[2][0].f = 5;
-	grid[3][0].f = 1;
-	grid[4][0].f = 10;
-	std::vector<int> expectedValues = { 1,3,5,6,10 };
+	grid[0][0].f = 3.25f;
+	grid[1][0].f = 2.5f;
+	grid[2][0].f = 5.75f;
+	grid[3][0].f = 1.125f;
+	grid[4][0].f = 10.25f;
+	std::vector<float> expectedValues = { 1.125f, 3.25f, 5.75f, 6.5f, 10.25f };
 
 	Min_heap sorter;
 
@@ -184,7 +192,7 @@ void changeFValueToMoreThanParentTest() {
 	sorter.insert(&grid[3][0]);
 	sorter.insert(&grid[4][0]);
 
-	sorter.changeFValue(1, 6);
+	sorter.changeFValue(1, 6.5f);
 
 	int lengthOfHeap = sorter.heap.size();
 
@@ -195,7 +203,7 @@ void changeFValueToMoreThanParentTest() {
 	}
 
 	for (int i = 0; i < lengthOfHeap; i++) {
-		if ((int)sorter.heap[i]->f != expectedValues[i]) {
+		if (!approximatelyEqual(sorter.heap[i]->f, expectedValues[i])) {
 			throw std::runtime_error("heap is not as expected");
 		}
 	}
@@ -217,9 +225,9 @@ void createMapTest() {
 	std::vector<int> expectedYValue		 = {0,1,2,
 											0,1,2,
 											0,1,2 };
-	std::vector<int> expectedWallValue	 = {1,0,0,
-											1,0,0,
-											1,1,0 };
+	std::vector<int> expectedWalkableValue = {0,1,1,
+											0,1,1,
+											0,0,1 };
 
 	MapCSVExporter mapHelper; 
 	std::string filename = "testMapCreationTest.csv";
@@ -233,30 +241,38 @@ void createMapTest() {
 		throw std::runtime_error("File did not open!");
 	}
 	std::string line;
-	std::getline(file, line); // skip header line
-	
-	int i = 0;
+	if (!std::getline(file, line) || line != "x,y,walkable,tile_type,elevation") {
+		throw std::runtime_error("Unexpected map CSV header");
+	}
+
+	size_t i = 0;
 	while (std::getline(file, line)) {
+		if (i >= expectedXValue.size()) {
+			throw std::runtime_error("Map CSV contains more tiles than expected");
+		}
 		std::stringstream ss(line);
 
 		std::string xValue;
 		std::string yValue;
-		std::string wallValue;
+		std::string walkableValue;
 
 		// coordinates
 		std::getline(ss, xValue, ',');
 		std::getline(ss, yValue, ',');
-		std::getline(ss, wallValue, ',');
+		std::getline(ss, walkableValue, ',');
 
-		int xRow = (int) std::stoi(xValue);
-		int yCol = (int) std::stoi(yValue);
-		bool wall = (int) std::stoi(wallValue) == 1 ? true : false;
-		
-		if (xRow != expectedXValue[i] || yCol != expectedYValue[i] || wall != expectedWallValue[i]) {
-			throw std::runtime_error("We did not save file correct!");
+		int xRow = std::stoi(xValue);
+		int yCol = std::stoi(yValue);
+		int walkable = std::stoi(walkableValue);
+
+		if (xRow != expectedXValue[i] || yCol != expectedYValue[i] || walkable != expectedWalkableValue[i]) {
+			throw std::runtime_error("Map CSV did not match expected coordinates and walkability");
 		}
-		
-		i=i+1;
+
+		++i;
+	}
+	if (i != expectedXValue.size()) {
+		throw std::runtime_error("Map CSV is missing tile rows");
 	}
 }
 
@@ -264,7 +280,7 @@ void loadMapTest() {
 	// Setup
 	std::vector<std::vector<Tile>> grid = declareTestGrid(3, 3);
 	
-	std::vector<std::vector<int>> expectedWallValue = { {1,0,0},{1,0,0},{1,1,0},};
+	std::vector<std::vector<bool>> expectedWallValue = { {true,false,false},{true,false,false},{true,true,false},};
 
 	MapCSVExporter mapHelper;
 	std::string filename = "testMapCreationTest.csv";
@@ -323,21 +339,22 @@ void storageRemovalTest() {
 
 	storage.dropItem(0);
 	int storageSizeFirst = storage.inventory.size();
+	std::vector<Item*> inventoryAfterFirstRemoval = storage.inventory;
 
 	storage.dropItem(3);
 	int storageSizeSecond = storage.inventory.size();
-	
+	std::vector<Item*> inventoryAfterSecondRemoval = storage.inventory;
+
 	storage.dropItem(1);
 	int storageSizeThird = storage.inventory.size();
-	
+
 	// Assert
-	if ( storageSize != 5 ) {
-		throw std::runtime_error("Expected 5 items");
+	if (storageSize != 5 || storageSizeFirst != 4 || storageSizeSecond != 3 || storageSizeThird != 2) {
+		throw std::runtime_error("Unexpected inventory size after removal");
 	}
-	if ( storageSizeFirst != 4 && storageSizeSecond != 3 && storageSizeThird != 2) {
-		throw std::runtime_error("Did not remove item");
-	}
-	if (storage.inventory[0] != &item1 || storage.inventory[1] != &item3) {
+	if (inventoryAfterFirstRemoval != std::vector<Item*>({ &item1, &item2, &item3, &item4 }) ||
+		inventoryAfterSecondRemoval != std::vector<Item*>({ &item1, &item2, &item3 }) ||
+		storage.inventory != std::vector<Item*>({ &item1, &item3 })) {
 		throw std::runtime_error("Wrong items have been removed");
 	}
 
@@ -374,11 +391,9 @@ void organismPathCalculationTest() {
 
 void mouseInGridDetectionTest() {
 	// Setup
-	//  grid
-	
 	int gridDim = 10;
-	Grid gridSetup = Grid( gridDim, gridDim );
-	
+	Grid gridSetup = Grid(gridDim, gridDim);
+
 	std::vector<std::pair<int,int>> expectedResultInGrid;
 	for (int i = 0; i < gridDim; i++) {
 		for (int j = 0; j < gridDim; j++) {
@@ -390,53 +405,52 @@ void mouseInGridDetectionTest() {
 	// Act
 	std::vector<std::pair<int, int >> estimatedMouseTileLocationInGrid;
 	std::vector<std::pair<int, int>> estimatedMouseTileLocationOutsideGrid;
-	
+
 	// inside grid
 	for (int i = 0; i < gridDim; i++) {
 		for (int j = 0; j < gridDim; j++) {
-			estimatedMouseTileLocationInGrid
-				.push_back( gridSetup.getTileAtPosition(sf::Vector2i(gridSetup.getTile(i,j).midx, gridSetup.getTile(i, j).midy)));
+			Tile& tile = gridSetup.getTile(i, j);
+			estimatedMouseTileLocationInGrid.push_back(
+				gridSetup.getTileAtPosition(sf::Vector2i(static_cast<int>(tile.midx), static_cast<int>(tile.midy))));
 		}
 	}
-	
-	//outside grid along the edges
+
+	// outside grid along all four edges, including both sides of each corner
+	for (int j = 0; j < gridDim; j++) {
+		Tile& topTile = gridSetup.getTile(0, j);
+		Tile& bottomTile = gridSetup.getTile(gridDim - 1, j);
+		estimatedMouseTileLocationOutsideGrid.push_back(gridSetup.getTileAtPosition(sf::Vector2i(
+			static_cast<int>(topTile.midx), static_cast<int>(topTile.getBoundingBoxMinY() - 2.f))));
+		estimatedMouseTileLocationOutsideGrid.push_back(gridSetup.getTileAtPosition(sf::Vector2i(
+			static_cast<int>(bottomTile.midx), static_cast<int>(bottomTile.getBoundingBoxMaxY() + 2.f))));
+	}
 	for (int i = 0; i < gridDim; i++) {
-		for (int j = 0; j < gridDim; j++) {
-			if (i==0) { // upper grid
-				estimatedMouseTileLocationOutsideGrid
-					.push_back(gridSetup.getTileAtPosition(sf::Vector2i(gridSetup.getTile(i, j).midx, gridSetup.getTile(i, j).midy - gridSetup.getTile(i, j).r_1*1.5)));
-
-			} else if(i == (gridDim)) {// lower grid
-				estimatedMouseTileLocationOutsideGrid
-					.push_back(gridSetup.getTileAtPosition(sf::Vector2i(gridSetup.getTile(i, j).midx, gridSetup.getTile(i, j).midy + gridSetup.getTile(i, j).r_1*1.5)));
-
-			} else if (j == 0 ) { // left grid
-				estimatedMouseTileLocationOutsideGrid
-					.push_back(gridSetup.getTileAtPosition(sf::Vector2i(gridSetup.getTile(i, j).midx- gridSetup.getTile(i, j).r_1*1.5, gridSetup.getTile(i, j).midy)));
-
-			} else if (j == (gridDim)) { // right grid
-				estimatedMouseTileLocationOutsideGrid
-					.push_back(gridSetup.getTileAtPosition(sf::Vector2i(gridSetup.getTile(i, j).midx + gridSetup.getTile(i, j).r_1*1.5, gridSetup.getTile(i, j).midy)));
-
-			}
-		}
+		Tile& leftTile = gridSetup.getTile(i, 0);
+		Tile& rightTile = gridSetup.getTile(i, gridDim - 1);
+		estimatedMouseTileLocationOutsideGrid.push_back(gridSetup.getTileAtPosition(sf::Vector2i(
+			static_cast<int>(leftTile.getBoundingBoxMinX() - 2.f), static_cast<int>(leftTile.midy))));
+		estimatedMouseTileLocationOutsideGrid.push_back(gridSetup.getTileAtPosition(sf::Vector2i(
+			static_cast<int>(rightTile.getBoundingBoxMaxX() + 2.f), static_cast<int>(rightTile.midy))));
 	}
 
 	// Assert
-	for (int i = 0; i < estimatedMouseTileLocationInGrid.size(); i++) {
-		if (estimatedMouseTileLocationInGrid[i] != expectedResultInGrid[i] && 
-			estimatedMouseTileLocationInGrid.size() == expectedResultInGrid.size()) {
-			throw std::runtime_error("MouseToGrid estimated wrong inside grid!");
+	if (estimatedMouseTileLocationInGrid.size() != expectedResultInGrid.size()) {
+		throw std::runtime_error("Unexpected number of inside-grid mouse samples");
+	}
+	for (size_t i = 0; i < expectedResultInGrid.size(); i++) {
+		if (estimatedMouseTileLocationInGrid[i] != expectedResultInGrid[i]) {
+			throw std::runtime_error("MouseToGrid estimated wrong inside-grid tile!");
 		}
 	}
 
-	for (int i = 0; i < estimatedMouseTileLocationOutsideGrid.size(); i++) {
-		if (estimatedMouseTileLocationOutsideGrid[i] != expectedResultOutsideGrid ) {
-			throw std::runtime_error("MouseToGrid estimated wrong outside grid!");
+	if (estimatedMouseTileLocationOutsideGrid.size() != 4 * gridDim) {
+		throw std::runtime_error("Unexpected number of outside-grid edge samples");
+	}
+	for (const auto& detectedTile : estimatedMouseTileLocationOutsideGrid) {
+		if (detectedTile != expectedResultOutsideGrid) {
+			throw std::runtime_error("MouseToGrid estimated a tile outside the grid!");
 		}
 	}
-
-	
 }
 
 #ifdef TEST_MODE  // debug-Test to run this
@@ -472,7 +486,8 @@ int main() {
 	runTest("Resize PolygonButton Test", resizePolygonButtonTest);
 
 	// BasicMenu
-	runTest("Get Points from BasicMenu Test", getBasicMenuPointsTest);
+	runTest("Get Center from BasicMenu Test", getBasicMenuCenterTest);
+	runTest("BasicMenu Button Press Test", basicMenuButtonPressTest);
 
 	// Number of failed tests
 	if (failedTests > 0) {

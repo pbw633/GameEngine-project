@@ -169,6 +169,48 @@
     <Filter Include="Source Files\MenuObjects\NineSliceComponent">
       <UniqueIdentifier>{ecf95e10-5127-4281-acec-b3d10d612447}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\AssetManagers">
+      <UniqueIdentifier>{b4fb32de-6b2c-4a6f-b3e6-8ff38d8db040}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\AssetManagers\TextureManager">
+      <UniqueIdentifier>{5dbaff09-0e33-42d5-8267-879000771831}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\AssetManagers\FontManager">
+      <UniqueIdentifier>{bd455532-108e-4e71-b5bf-87922974362b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\AssetManagers\ButtonManager">
+      <UniqueIdentifier>{1aec3043-3b94-4e0c-a501-41f11c013775}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\AssetManagers\MenuManager">
+      <UniqueIdentifier>{a97068f0-7d5b-4410-9928-cb5a1e6106dc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\AssetManagers\ItemManager">
+      <UniqueIdentifier>{477290a0-ccce-4993-a284-abe9eda8c333}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\AssetManagers\AssetManager">
+      <UniqueIdentifier>{957d6ecf-643f-4391-87ad-4c29f1987534}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\AssetManagers">
+      <UniqueIdentifier>{2cd21a90-3e41-417f-8346-af944c6db9a3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\AssetManagers\AssetManager">
+      <UniqueIdentifier>{73ac47c5-ead6-44bf-a4a7-151d71b81f42}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\AssetManagers\FontManager">
+      <UniqueIdentifier>{6f8a2884-f904-4b90-83f7-0c56ab4a65ba}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\AssetManagers\ButtonManager">
+      <UniqueIdentifier>{ff8a02c6-bf63-495b-9e33-3427c386a979}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\AssetManagers\MenuManager">
+      <UniqueIdentifier>{5c8c6cb6-e095-4478-a0b4-159eb29746a2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\AssetManagers\ItemManager">
+      <UniqueIdentifier>{1eb7db5b-8166-43b0-b5c8-401fe803e9fa}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\AssetManagers\TextureManager">
+      <UniqueIdentifier>{77314bc6-6f0a-487e-86e2-3f9c3763f37b}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -234,6 +276,15 @@
     <ClCompile Include="NineSliceComponent.cpp">
       <Filter>Source Files\MenuObjects\NineSliceComponent</Filter>
     </ClCompile>
+    <ClCompile Include="AssetManager.cpp">
+      <Filter>Source Files\AssetManagers\AssetManager</Filter>
+    </ClCompile>
+    <ClCompile Include="FontManager.cpp">
+      <Filter>Source Files\AssetManagers\FontManager</Filter>
+    </ClCompile>
+    <ClCompile Include="TextureManager.cpp">
+      <Filter>Source Files\AssetManagers\TextureManager</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Organism.h">
@@ -296,5 +347,18 @@
     <ClInclude Include="NineSliceComponent.h">
       <Filter>Header Files\MenuObjects\NineSliceComponent</Filter>
     </ClInclude>
+    <ClInclude Include="AssetManager.h">
+      <Filter>Header Files\AssetManagers\AssetManager</Filter>
+    </ClInclude>
+    <ClInclude Include="FontManager.h">
+      <Filter>Header Files\AssetManagers\FontManager</Filter>
+    </ClInclude>
+    <ClInclude Include="TextureManager.h">
+      <Filter>Header Files\AssetManagers\TextureManager</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="CODE_REVIEW_SUGGESTIONS.md" />
+    <None Include="AGENTS.md" />
   </ItemGroup>
 </Project>

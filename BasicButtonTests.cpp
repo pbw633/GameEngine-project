@@ -20,8 +20,8 @@ void getBasicButtonValuesTest() {
 
 	int expectedWidth = width;
 	int expectedHeight = height;
-	int expectedXValue = xValue;
-	int expectedYValue = yValue;
+	int expectedXValue = xValue - width / 2;
+	int expectedYValue = yValue - height / 2;
 
 
 	// Act
@@ -109,7 +109,7 @@ void setBasicButtonPositionTest() {
 	int xValue = 0;
 	int yValue = 100;
 	int dim = 200;
-	
+
 
 
 	BasicButton basicButton = BasicButton(xValue, yValue, dim, dim);
@@ -117,8 +117,8 @@ void setBasicButtonPositionTest() {
 	int xValueChange = 150;
 	int yValueChange = 250;
 
-	sf::Vector2f expectedPositonBeforeChange( xValue, yValue );
-	sf::Vector2f expectedPositonAfterChange(xValueChange, yValueChange );
+	sf::Vector2f expectedPositonBeforeChange(xValue - dim / 2, yValue - dim / 2);
+	sf::Vector2f expectedPositonAfterChange(xValueChange - dim / 2, yValueChange - dim / 2);
 
 	// Act
 	sf::Vector2f returnedBasicPositionBefore = basicButton.getButtonPosition();
@@ -193,8 +193,8 @@ void basicButtonInsideMenuTest() {
 	// button
 	int width = 10;
 	int height = 150;
-	BasicButton basicButton = BasicButton(0, 0, width, height);
-	
+	BasicButton basicButton = BasicButton(100, 100, width, height);
+
 	// Menu
 	int menuWidth = 200;
 	int menuHeight = 200;
@@ -223,7 +223,7 @@ void basicButtonInsideMenuTest() {
 
 void basicButtonGetPointTest() {
 	// Setup
-	BasicButton basicButton = BasicButton(20, 20, 100, 100);
+	BasicButton basicButton = BasicButton(70, 70, 100, 100);
 	sf::Vector2f expectedPoint0(20, 20);
 	sf::Vector2f expectedPoint1(120, 20);
 	sf::Vector2f expectedPoint2(120, 120);
@@ -253,8 +253,8 @@ void basicButtonGetPointTest() {
 
 void basicButtonContainsPointTest() {
 	// Setup
-	int xValue = 20;
-	int yValue = 20;
+	int xValue = 70;
+	int yValue = 70;
 	BasicButton basicButton = BasicButton(xValue, yValue, 100, 100);
 	int numberOfChecksAlongX = 10;
 	int numberOfChecksAlongY = 10;
@@ -266,11 +266,12 @@ void basicButtonContainsPointTest() {
 		expectedResultsInside.push_back(true);
 	}
 
+	sf::Vector2f topLeft = basicButton.getButtonPosition();
 	std::vector<sf::Vector2i> pointsToCheckOutside = {
-		sf::Vector2i(xValue - 1, yValue - 1), // top-left
-		sf::Vector2i(xValue + basicButton.getButtonWidth() + 1, yValue - 1), // top-right
-		sf::Vector2i(xValue - 1, yValue + basicButton.getButtonHeight() + 1), // bottom-left
-		sf::Vector2i(xValue + basicButton.getButtonWidth() + 1, yValue + basicButton.getButtonHeight() + 1) // bottom-right
+		sf::Vector2i(topLeft.x - 1, topLeft.y - 1), // top-left
+		sf::Vector2i(topLeft.x + basicButton.getButtonWidth() + 1, topLeft.y - 1), // top-right
+		sf::Vector2i(topLeft.x - 1, topLeft.y + basicButton.getButtonHeight() + 1), // bottom-left
+		sf::Vector2i(topLeft.x + basicButton.getButtonWidth() + 1, topLeft.y + basicButton.getButtonHeight() + 1) // bottom-right
 	};
 
 	// Act
@@ -278,7 +279,7 @@ void basicButtonContainsPointTest() {
 	returnedResultsInside.reserve(numberOfChecksAlongX * numberOfChecksAlongY);
 	for (int i = 0; i < numberOfChecksAlongX; ++i) {
 		for (int j = 0; j < numberOfChecksAlongY; ++j) {
-			sf::Vector2i point(xValue + i * widthStep, yValue + j * heightStep);
+			sf::Vector2i point(topLeft.x + i * widthStep, topLeft.y + j * heightStep);
 			returnedResultsInside.push_back(basicButton.containsPoint(point));
 		}	
 	}

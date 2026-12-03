@@ -50,7 +50,7 @@ public:
 	virtual	void openMenu();
 	virtual void resizeMenu(float sizeFactor);
 	virtual void calculateCenter();
-	virtual void handleButtonsPressed(sf::Vector2i mousePos);
+	virtual bool handleButtonsPressed(sf::Vector2i mousePos);
 	
 	//void drawSubSpritePartitions(sf::RenderTarget& window);
 

@@ -48,9 +48,9 @@ public:
 	void calculateCenter() override;
 
 	void toggleMenuStatus() override;
-	void toggleSpritePartition();
+	void toggleMenuDecomposition();
 	
-	void handleButtonsPressed(sf::Vector2i mousePos) override;
+	bool handleButtonsPressed(sf::Vector2i mousePos) override;
 	void handleByDrag(sf::Vector2i point);
 
 private:

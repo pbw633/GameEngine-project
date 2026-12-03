@@ -6,4 +6,5 @@
 
 
 
-void getBasicMenuPointsTest();
+void getBasicMenuCenterTest();
+void basicMenuButtonPressTest();

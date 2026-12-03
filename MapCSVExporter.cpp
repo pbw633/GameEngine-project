@@ -19,7 +19,7 @@ void MapCSVExporter::saveMap(std::string& filename, std::vector<std::vector<Tile
 			
 			file << grid[i][j].xRow << ","
 				<< grid[i][j].yRow << ","
-				<< grid[i][j].wall  << ","
+				<< !grid[i][j].wall << ","
 				<< "futureTileType" << ","
 				<< "futureElevationLevel" << "\n";
 		}
@@ -53,7 +53,7 @@ bool MapCSVExporter::loadMap(std::string& filename, std::vector<std::vector<Tile
 
 		//attributes
 		std::getline(ss, wallValue, ',');
-		bool wall = std::stoi(wallValue) == 1 ? true : false;
+		bool wall = std::stoi(wallValue) != 1;
 
 		//Safety 
 		// - Do not try to insert if the grid is smaller than the map

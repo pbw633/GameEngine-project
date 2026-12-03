@@ -57,7 +57,7 @@ void BasicButton::setPosition(sf::Vector2f position) {
 	this->basicButtonShape.setPosition(position.x - this->basicButtonShape.getSize().x/2, position.y - this->basicButtonShape.getSize().y / 2);
 	
 	float posX = this->basicButtonShape.getPosition().x + this->getSize().x / 2 -  this->getText().getGlobalBounds().getSize().x/2;
-	float posY = this->basicButtonShape.getPosition().y + this->getSize().y / 2 - this->getText().getGlobalBounds().getSize().y/2 ;
+	float posY = this->basicButtonShape.getPosition().y + this->getSize().y / 2 - this->getText().getGlobalBounds().getSize().y ;
 	(this->getText()).setPosition(posX, posY);
 	
 }
@@ -191,6 +191,9 @@ void BasicButton::resizeButton(float sizeFactor) {
 }
 
 void BasicButton::draw(sf::RenderTarget& window) {
-	window.draw(this->getButtonShape());
+	if (this->getShowButtonShapeState()) {
+		window.draw(this->getButtonShape());
+	}
+	
 	window.draw(this->getText());
 }

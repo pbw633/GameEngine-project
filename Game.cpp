@@ -293,15 +293,19 @@ void Game::leftMouseClickExecution() {
 	// complete List of what to execute when right mouse buttom is pressed:
 	//	-Detction of mouse press in a tile
 	*/
+	if (this->pauseMenu.getToggleState()) {
+		this->pauseMenu.handleButtonsPressed(this->mousePosWindow);
+		this->pauseMenu.setDraggedStatus(false);
+		return;
+	}
+
 	std::pair<int, int> detectedTile = this->grid.getCurrentDetectedTileCoordinates();
 	if (detectedTile.first != -1 && detectedTile.second != -1) {
 		if (!(this->grid.getGrid()[detectedTile.first][detectedTile.second].wall)) {
 			this->playerObject.calculatePath(&(this->grid.getGrid()[detectedTile.first][detectedTile.second]));
 		}
 	}
-	this->pauseMenu.handleButtonsPressed(this->mousePosWindow);
-
-	this->pauseMenu.setDraggedStatus(false);
+	
 	
 }
 
@@ -360,11 +364,15 @@ void Game::pollEvents() {
 			if (this->ev.key.code == sf::Keyboard::Tab) {
 				std::cout << "Tab key released" << "\n";
 				this->pauseMenu.toggleMenuStatus();
-			} else if (this->ev.key.code == sf::Keyboard::LShift) {
+			}
+			else if (this->ev.key.code == sf::Keyboard::LShift) {
 				std::cout << "LShift key released" << "\n";
 				if (this->pauseMenu.getToggleState() && this->pauseMenu.containsPoint(mousePosWindow)) {
-					this->pauseMenu.toggleSpritePartition();
+					this->pauseMenu.toggleMenuDecomposition();
 				}
+			} else if (this->ev.key.code == sf::Keyboard::F1) {
+				std::cout << "F1 key released" << "\n";
+				this->toggleFullScreen();
 			}
 			break;
 		case sf::Event::MouseButtonPressed:

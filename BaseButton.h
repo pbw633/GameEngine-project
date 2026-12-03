@@ -34,6 +34,7 @@ public:
 	void setTextColor(sf::Color color);
 	void setTextPosition(sf::Vector2f position);
 	
+	void setShowButtonStatus(bool status);
 	virtual void setSize(sf::Vector2f dim);
 	//------------------ Getters ------------------
 	sf::Text& getText();
@@ -45,12 +46,13 @@ public:
 
 
 	bool getToggleState();
-
+	bool getShowButtonShapeState();
 
 	//------------------ Actions ------------------
 	virtual void isHovered(sf::Vector2i mousePos);
 	bool isPressed(sf::Vector2i mousePos);
 	void isToggled(sf::Vector2i mousePos);
+	void toggleShowButtonShape();
 
 	void executeButtonMethod();
 
@@ -64,6 +66,7 @@ private:
 	sf::Font font;
 	sf::Text buttonText;
 	bool togleState = false;
+	bool showButtonShape = false;
 
 	//------------------- Actions ---------------------
 	std::function <void()> buttonMethod;

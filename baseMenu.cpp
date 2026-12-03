@@ -91,6 +91,6 @@ void BaseMenu::calculateCenter() {
 }
 
 
-void BaseMenu::handleButtonsPressed(sf::Vector2i mousePos) {
-
+bool BaseMenu::handleButtonsPressed(sf::Vector2i mousePos) {
+	return false; // Placeholder implementation, should be overridden in derived classes
 }
