@@ -213,6 +213,7 @@ sfml-window-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="AssetManager.cpp" />
+    <ClCompile Include="AssetManagerTests.cpp" />
     <ClCompile Include="BaseButton.cpp" />
     <ClCompile Include="BasicButton.cpp" />
     <ClCompile Include="baseMenu.cpp" />
@@ -244,6 +245,7 @@ sfml-window-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AssetManager.h" />
+    <ClInclude Include="AssetManagerTests.h" />
     <ClInclude Include="BaseButton.h" />
     <ClInclude Include="BasicButton.h" />
     <ClInclude Include="baseMenu.h" />

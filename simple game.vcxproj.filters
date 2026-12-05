@@ -285,6 +285,9 @@
     <ClCompile Include="TextureManager.cpp">
       <Filter>Source Files\AssetManagers\TextureManager</Filter>
     </ClCompile>
+    <ClCompile Include="AssetManagerTests.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Organism.h">
@@ -355,6 +358,9 @@
     </ClInclude>
     <ClInclude Include="TextureManager.h">
       <Filter>Header Files\AssetManagers\TextureManager</Filter>
+    </ClInclude>
+    <ClInclude Include="AssetManagerTests.h">
+      <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

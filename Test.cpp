@@ -13,6 +13,7 @@
 #include "BasicButtonTests.h"
 #include "PolygonButtonTests.h"
 #include "BasicMenuTests.h"	
+#include "AssetManagerTests.h"
 
 /*
 TODO:
@@ -488,6 +489,12 @@ int main() {
 	// BasicMenu
 	runTest("Get Center from BasicMenu Test", getBasicMenuCenterTest);
 	runTest("BasicMenu Button Press Test", basicMenuButtonPressTest);
+
+	// Asset managers
+	runTest("Texture manager lifecycle Test", textureManagerLifecycleTest);
+	runTest("Texture manager errors Test", textureManagerErrorTest);
+	runTest("Font manager lifecycle Test", fontManagerLifecycleTest);
+	runTest("Font manager errors Test", fontManagerErrorTest);
 
 	// Number of failed tests
 	if (failedTests > 0) {

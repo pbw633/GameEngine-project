@@ -18,22 +18,26 @@ public:
 	// ------------------- Setters ----------------------
 
 	// ------------------- Getters ---------------------
-	sf::Font& getFont(std::string fontname);
+	sf::Font& getFont(std::string fontName);
+	std::vector< std::pair<std::string, sf::Font> >& getFontPairs();
 
 	// ------------------- Adders ----------------------
 
 	// ------------------- Actions ---------------------
+	void loadFont(std::string fontName, std::string fileLocation);
 	void removeFont(std::string fontName);
 	bool containsFont(std::string fontName);
-	// void clear(); // might be neccesary to later to have a clear method
+	void clear();
 private:
 	// ------------------- variables --------------------
-	
+	std::vector< std::pair<std::string, sf::Font> > fontPairs;
+
 	// ------------------- Initilazation -----------------
 
 	// ------------------- Setters ----------------------
 
 	// ------------------- Getters ---------------------
+	std::pair<std::string, sf::Font>& getFontPairAtIndex(int index);
 
 	// ------------------- Adders ----------------------
 
