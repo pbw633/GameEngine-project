@@ -213,13 +213,15 @@ sfml-window-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="AssetManager.cpp" />
-    <ClCompile Include="AssetManagerTests.cpp" />
+    <ClCompile Include="AssetRegistryTests.cpp" />
+    <ClCompile Include="FontManagerTests.cpp" />
     <ClCompile Include="BaseButton.cpp" />
     <ClCompile Include="BasicButton.cpp" />
     <ClCompile Include="baseMenu.cpp" />
     <ClCompile Include="BasicButtonTests.cpp" />
     <ClCompile Include="BasicMenu.cpp" />
     <ClCompile Include="BasicMenuTests.cpp" />
+    <ClCompile Include="ButtonManager.cpp" />
     <ClCompile Include="commonFunctions.cpp" />
     <ClCompile Include="FontManager.cpp" />
     <ClCompile Include="Game.cpp" />
@@ -234,25 +236,30 @@ sfml-window-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
     <ClCompile Include="Organism.cpp" />
     <ClCompile Include="PolygonButton.cpp" />
     <ClCompile Include="PolygonButtonTests.cpp" />
+    <ClCompile Include="SoundManager.cpp" />
     <ClCompile Include="StorageContainer.cpp" />
     <ClCompile Include="Test.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug-Test|Win32'">false</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="TextureManager.cpp" />
+    <ClCompile Include="TextureManagerTests.cpp" />
     <ClCompile Include="Tile.cpp" />
     <ClCompile Include="UIComponent.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AssetManager.h" />
     <ClInclude Include="AssetManagerTests.h" />
+    <ClInclude Include="AssetRegistryTests.h" />
     <ClInclude Include="BaseButton.h" />
     <ClInclude Include="BasicButton.h" />
     <ClInclude Include="baseMenu.h" />
     <ClInclude Include="BasicButtonTests.h" />
     <ClInclude Include="BasicMenu.h" />
     <ClInclude Include="BasicMenuTests.h" />
+    <ClInclude Include="ButtonManager.h" />
     <ClInclude Include="FontManager.h" />
+    <ClInclude Include="FontManagerTests.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="commonFunctions.h" />
     <ClInclude Include="GameModes.h" />
@@ -264,14 +271,19 @@ sfml-window-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
     <ClInclude Include="Item.h" />
     <ClInclude Include="MapCSVExporter.h" />
     <ClInclude Include="Organism.h" />
+    <ClInclude Include="SoundManager.h" />
     <ClInclude Include="StorageContainer.h" />
     <ClInclude Include="TextureManager.h" />
+    <ClInclude Include="TextureManagerTests.h" />
     <ClInclude Include="Tile.h" />
     <ClInclude Include="UIComponent.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="AGENTS.md" />
     <None Include="CODE_REVIEW_SUGGESTIONS.md" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="Assets\Registry\AssetRegistry.txt" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

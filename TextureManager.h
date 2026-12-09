@@ -26,6 +26,8 @@ public:
 
 	// ------------------- Actions ---------------------
 	void loadTexture(std::string textureName, std::string fileLocation);
+	void loadTextureFromRegistry(const std::string& textureName,
+		const std::string& registryPath = "Assets/Registry/AssetRegistry.txt");
 
 	void unLoadTexture(std::string textureName);
 	bool containsTexture(std::string textureName);

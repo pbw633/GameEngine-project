@@ -1,6 +1,7 @@
 #pragma once
-#include <vector>
+#include <list>
 #include <string>
+#include <utility>
 #include <functional>
 #include <iostream>
 #include <SFML/Graphics.hpp>
@@ -18,26 +19,31 @@ public:
 	// ------------------- Setters ----------------------
 
 	// ------------------- Getters ---------------------
+	// Loading or removing other fonts does not move a font. Removing it, clearing,
+	// assigning to, or destroying the manager invalidates affected references.
+	// SFML objects must stop using a font before it is invalidated.
 	sf::Font& getFont(std::string fontName);
-	std::vector< std::pair<std::string, sf::Font> >& getFontPairs();
+	const sf::Font& getFont(std::string fontName) const;
+	const std::list< std::pair<std::string, sf::Font> >& getFontPairs() const;
 
 	// ------------------- Adders ----------------------
 
 	// ------------------- Actions ---------------------
 	void loadFont(std::string fontName, std::string fileLocation);
+	void loadFontFromRegistry(const std::string& fontName,
+		const std::string& registryPath = "Assets/Registry/AssetRegistry.txt");
 	void removeFont(std::string fontName);
-	bool containsFont(std::string fontName);
+	bool containsFont(std::string fontName) const;
 	void clear();
 private:
 	// ------------------- variables --------------------
-	std::vector< std::pair<std::string, sf::Font> > fontPairs;
+	std::list< std::pair<std::string, sf::Font> > fontPairs;
 
 	// ------------------- Initilazation -----------------
 
 	// ------------------- Setters ----------------------
 
 	// ------------------- Getters ---------------------
-	std::pair<std::string, sf::Font>& getFontPairAtIndex(int index);
 
 	// ------------------- Adders ----------------------
 

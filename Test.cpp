@@ -13,7 +13,9 @@
 #include "BasicButtonTests.h"
 #include "PolygonButtonTests.h"
 #include "BasicMenuTests.h"	
-#include "AssetManagerTests.h"
+#include "FontManagerTests.h"
+#include "TextureManagerTests.h"
+#include "AssetRegistryTests.h"
 
 /*
 TODO:
@@ -455,8 +457,33 @@ void mouseInGridDetectionTest() {
 }
 
 #ifdef TEST_MODE  // debug-Test to run this
-int main() {
-	
+void runAssetManagerTests() {
+	runTest("Texture manager initial state Test", textureManagerInitialStateTest);
+	runTest("Texture manager load Test", textureManagerLoadTest);
+	runTest("Texture manager names Test", textureManagerNamesTest);
+	runTest("Texture manager lookup Test", textureManagerLookupTest);
+	runTest("Texture manager remove Test", textureManagerRemoveTest);
+	runTest("Texture manager clear Test", textureManagerClearTest);
+	runTest("Texture manager empty errors Test", textureManagerEmptyErrorsTest);
+	runTest("Texture manager populated errors Test", textureManagerPopulatedErrorsTest);
+	runTest("Font manager initial state Test", fontManagerInitialStateTest);
+	runTest("Font manager load Test", fontManagerLoadTest);
+	runTest("Font manager names Test", fontManagerNamesTest);
+	runTest("Font manager reference Test", fontManagerReferenceTest);
+	runTest("Font manager remove Test", fontManagerRemoveTest);
+	runTest("Font manager clear Test", fontManagerClearTest);
+	runTest("Font manager empty errors Test", fontManagerEmptyErrorsTest);
+	runTest("Font manager populated errors Test", fontManagerPopulatedErrorsTest);
+	runTest("Asset registry load Test", assetRegistryLoadTest);
+	runTest("Asset registry errors Test", assetRegistryErrorsTest);
+}
+
+int main(int argc, char* argv[]) {
+	if (argc == 2 && std::string(argv[1]) == "--asset-registry") {
+		runAssetManagerTests();
+		return failedTests == 0 ? 0 : 1;
+	}
+
 	// run tests
 	runTest("Min_Heap Insert Test", minHeapInsertTest);
 	runTest("Change F-Value To Less Than Parent Test", changeFValueToLessThanParentTest);
@@ -491,10 +518,7 @@ int main() {
 	runTest("BasicMenu Button Press Test", basicMenuButtonPressTest);
 
 	// Asset managers
-	runTest("Texture manager lifecycle Test", textureManagerLifecycleTest);
-	runTest("Texture manager errors Test", textureManagerErrorTest);
-	runTest("Font manager lifecycle Test", fontManagerLifecycleTest);
-	runTest("Font manager errors Test", fontManagerErrorTest);
+	runAssetManagerTests();
 
 	// Number of failed tests
 	if (failedTests > 0) {

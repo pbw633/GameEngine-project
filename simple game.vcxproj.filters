@@ -211,6 +211,36 @@
     <Filter Include="Source Files\AssetManagers\TextureManager">
       <UniqueIdentifier>{77314bc6-6f0a-487e-86e2-3f9c3763f37b}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source Files\Tests\AssetManagerTests">
+      <UniqueIdentifier>{63a92863-369d-49a3-bdf8-f08b4ff9fc6b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Tests\AssetManagerTests\FontManagerTests">
+      <UniqueIdentifier>{1752e290-38dc-40d3-83ea-3730d3bd0a9c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Tests\AssetManagerTests\TextureManagerTests">
+      <UniqueIdentifier>{9aaec970-f1c5-4765-b50c-b25614df5712}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Tests\AssetManagerTests\ButtonManagerTests">
+      <UniqueIdentifier>{fdf75226-3cce-4ea6-9a7f-d5699d2153bd}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Tests\AssetManagerTests">
+      <UniqueIdentifier>{b55e3858-9d02-41eb-a8a7-b06cbb83d73c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Tests\AssetManagerTests\FontManagerTests">
+      <UniqueIdentifier>{48cf7984-0dd8-424b-b7fa-58c2fac58a55}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Tests\AssetManagerTests\TextureManagerTests">
+      <UniqueIdentifier>{85dbd1d2-b79d-4ed1-b11a-18465c093077}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Tests\AssetManagerTests\ButtonManagerTests">
+      <UniqueIdentifier>{6a7b3e4a-9fd8-4877-bfd4-25f9688d9ada}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\AssetManagers\AudioManager">
+      <UniqueIdentifier>{07ffe788-9317-46cf-807b-67f9a06ac5cf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\AssetManagers\AudioManager">
+      <UniqueIdentifier>{e30d3448-bb33-45d9-ae9a-ce0f8e66fd3f}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -285,7 +315,19 @@
     <ClCompile Include="TextureManager.cpp">
       <Filter>Source Files\AssetManagers\TextureManager</Filter>
     </ClCompile>
-    <ClCompile Include="AssetManagerTests.cpp">
+    <ClCompile Include="ButtonManager.cpp">
+      <Filter>Source Files\AssetManagers\ButtonManager</Filter>
+    </ClCompile>
+    <ClCompile Include="FontManagerTests.cpp">
+      <Filter>Source Files\Tests\AssetManagerTests\FontManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="TextureManagerTests.cpp">
+      <Filter>Source Files\Tests\AssetManagerTests\TextureManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="SoundManager.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="AssetRegistryTests.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -359,12 +401,30 @@
     <ClInclude Include="TextureManager.h">
       <Filter>Header Files\AssetManagers\TextureManager</Filter>
     </ClInclude>
+    <ClInclude Include="ButtonManager.h">
+      <Filter>Header Files\AssetManagers\ButtonManager</Filter>
+    </ClInclude>
     <ClInclude Include="AssetManagerTests.h">
+      <Filter>Header Files\Tests\AssetManagerTests</Filter>
+    </ClInclude>
+    <ClInclude Include="FontManagerTests.h">
+      <Filter>Header Files\Tests\AssetManagerTests\FontManagerTests</Filter>
+    </ClInclude>
+    <ClInclude Include="TextureManagerTests.h">
+      <Filter>Header Files\Tests\AssetManagerTests\TextureManagerTests</Filter>
+    </ClInclude>
+    <ClInclude Include="SoundManager.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="AssetRegistryTests.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="CODE_REVIEW_SUGGESTIONS.md" />
     <None Include="AGENTS.md" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="Assets\Registry\AssetRegistry.txt" />
   </ItemGroup>
 </Project>

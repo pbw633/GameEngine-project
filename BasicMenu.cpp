@@ -186,12 +186,12 @@ bool BasicMenu::handleButtonsPressed(sf::Vector2i mousePos) {
 	}
 
 	if ( this->containsPoint( mousePos ) ) {
-		std::cout << "mouse Pressed inside Menu" << "\n";
+		
 		int numOfButtons = this->getButtons().size();
 		if (0 < numOfButtons) {
 			for (int i = 0; i < numOfButtons; i++) {
 				if (this->getButtons()[i]->containsPoint(mousePos)) {
-					std::cout << "mouse Pressed inside button" << "\n";
+					
 					this->getButtons()[i]->executeButtonMethod();
 					return true;
 				}

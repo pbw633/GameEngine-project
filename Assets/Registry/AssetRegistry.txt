@@ -1,0 +1,8 @@
+[textures]
+player=Textures/Player/testSprites2.PNG
+pauseMenu=Textures/Menu/pauseMenu.png
+
+[fonts]
+default=Fonts/alagard.ttf
+
+[sounds]

@@ -1,4 +1,5 @@
 #include "TextureManager.h"
+#include "AssetManager.h"
 
 // ------------------- Initilazation -----------------
 
@@ -41,6 +42,10 @@ void TextureManager::loadTexture(std::string textureName, std::string fileLocati
 	}
 	
 	this->texturePairs.push_back(std::make_pair(textureName, texture));
+}
+
+void TextureManager::loadTextureFromRegistry(const std::string& textureName, const std::string& registryPath) {
+	loadTexture(textureName, AssetManager::getAssetPath(registryPath, "textures", textureName));
 }
 
 bool TextureManager::containsTexture(std::string textureName) {
