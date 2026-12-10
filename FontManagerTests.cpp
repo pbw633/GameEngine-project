@@ -1,5 +1,6 @@
 #include "FontManagerTests.h"
 #include "FontManager.h"
+#include "TestSfmlErrors.h"
 #include <stdexcept>
 #include <vector>
 
@@ -22,8 +23,8 @@ void fontManagerInitialStateTest() {
 void fontManagerLoadTest() {
 	// Setup
 	FontManager manager;
-	const std::string debugPath = "Fonts/ARIAL.TTF";
-	const std::string uiPath = "Fonts/alagard.ttf";
+	const std::string debugPath = "Assets/TestAssets/arial.ttf";
+	const std::string uiPath = "Assets/TestAssets/alagard.ttf";
 	sf::Font debugFixture;
 	sf::Font uiFixture;
 	bool debugFixtureLoaded = debugFixture.loadFromFile(debugPath);
@@ -55,8 +56,8 @@ void fontManagerNamesTest() {
 	const bool expectedMissing = false;
 
 	// Act
-	manager.loadFont("debug", "Fonts/ARIAL.TTF");
-	manager.loadFont("ui", "Fonts/alagard.ttf");
+	manager.loadFont("debug", "Assets/TestAssets/arial.ttf");
+	manager.loadFont("ui", "Assets/TestAssets/alagard.ttf");
 	const FontManager& constManager = manager;
 	bool returnedDebugFound = constManager.containsFont("debug");
 	bool returnedUiFound = manager.containsFont("ui");
@@ -76,13 +77,13 @@ void fontManagerNamesTest() {
 void fontManagerReferenceTest() {
 	// Setup
 	FontManager manager;
-	manager.loadFont("debug", "Fonts/ARIAL.TTF");
+	manager.loadFont("debug", "Assets/TestAssets/arial.ttf");
 	sf::Text debugText;
 	debugText.setFont(manager.getFont("debug"));
 	const sf::Font* expectedAddress = debugText.getFont();
 
 	// Act
-	manager.loadFont("ui", "Fonts/alagard.ttf");
+	manager.loadFont("ui", "Assets/TestAssets/alagard.ttf");
 	const FontManager& constManager = manager;
 	const sf::Font* returnedAddress = &manager.getFont("debug");
 	const sf::Font* returnedConstAddress = &constManager.getFont("debug");
@@ -98,8 +99,8 @@ void fontManagerReferenceTest() {
 void fontManagerRemoveTest() {
 	// Setup
 	FontManager manager;
-	manager.loadFont("debug", "Fonts/ARIAL.TTF");
-	manager.loadFont("ui", "Fonts/alagard.ttf");
+	manager.loadFont("debug", "Assets/TestAssets/arial.ttf");
+	manager.loadFont("ui", "Assets/TestAssets/alagard.ttf");
 	sf::Text uiText;
 	uiText.setFont(manager.getFont("ui"));
 	const sf::Font* expectedAddress = uiText.getFont();
@@ -126,7 +127,7 @@ void fontManagerRemoveTest() {
 void fontManagerClearTest() {
 	// Setup
 	FontManager manager;
-	manager.loadFont("ui", "Fonts/alagard.ttf");
+	manager.loadFont("ui", "Assets/TestAssets/alagard.ttf");
 	const size_t expectedCount = 0;
 	const bool expectedFound = false;
 
@@ -149,17 +150,17 @@ void fontManagerEmptyErrorsTest() {
 	bool getThrew = false;
 	bool removeThrew = false;
 	bool emptyNameThrew = false;
-	bool missingFileThrew = false;
+	const std::string missingPath = "Assets/TestAssets/missing-test-font.ttf";
 
 	// Act
 	try { manager.getFont("missing"); } catch (const std::runtime_error&) { getThrew = true; }
 	try { manager.removeFont("missing"); } catch (const std::runtime_error&) { removeThrew = true; }
-	try { manager.loadFont("", "Fonts/ARIAL.TTF"); } catch (const std::invalid_argument&) { emptyNameThrew = true; }
-	try { manager.loadFont("missing", "Fonts/missing-test-font.ttf"); } catch (const std::runtime_error&) { missingFileThrew = true; }
+	try { manager.loadFont("", "Assets/TestAssets/arial.ttf"); } catch (const std::invalid_argument&) { emptyNameThrew = true; }
+	TestSfmlErrors::expectLoadFailure("Failed to load font \"" + missingPath + "\"", [&]() { manager.loadFont("missing", missingPath); });
 	size_t returnedCount = manager.getFontPairs().size();
 
 	// Assert
-	if (getThrew != expectedException || removeThrew != expectedException || emptyNameThrew != expectedException || missingFileThrew != expectedException) {
+	if (getThrew != expectedException || removeThrew != expectedException || emptyNameThrew != expectedException) {
 		throw std::runtime_error("Font manager did not reject an invalid empty-manager operation");
 	}
 	if (returnedCount != expectedCount) {
@@ -170,7 +171,7 @@ void fontManagerEmptyErrorsTest() {
 void fontManagerPopulatedErrorsTest() {
 	// Setup
 	FontManager manager;
-	manager.loadFont("debug", "Fonts/ARIAL.TTF");
+	manager.loadFont("debug", "Assets/TestAssets/arial.ttf");
 	const FontManager& constManager = manager;
 	const bool expectedException = true;
 	const bool expectedFound = true;
@@ -182,8 +183,8 @@ void fontManagerPopulatedErrorsTest() {
 	bool removeThrew = false;
 
 	// Act
-	try { manager.loadFont("debug", "Fonts/alagard.ttf"); } catch (const std::invalid_argument&) { duplicateThrew = true; }
-	try { manager.loadFont("debug", "Fonts/missing-test-font.ttf"); } catch (const std::invalid_argument&) { duplicateMissingFileThrew = true; }
+	try { manager.loadFont("debug", "Assets/TestAssets/alagard.ttf"); } catch (const std::invalid_argument&) { duplicateThrew = true; }
+	try { manager.loadFont("debug", "Assets/TestAssets/missing-test-font.ttf"); } catch (const std::invalid_argument&) { duplicateMissingFileThrew = true; }
 	try { manager.getFont("missing"); } catch (const std::invalid_argument&) { getThrew = true; }
 	try { constManager.getFont("missing"); } catch (const std::invalid_argument&) { constGetThrew = true; }
 	try { manager.removeFont("missing"); } catch (const std::invalid_argument&) { removeThrew = true; }

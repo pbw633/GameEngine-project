@@ -273,6 +273,7 @@ sfml-window-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
     <ClInclude Include="Organism.h" />
     <ClInclude Include="SoundManager.h" />
     <ClInclude Include="StorageContainer.h" />
+    <ClInclude Include="TestSfmlErrors.h" />
     <ClInclude Include="TextureManager.h" />
     <ClInclude Include="TextureManagerTests.h" />
     <ClInclude Include="Tile.h" />
@@ -281,6 +282,7 @@ sfml-window-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
   <ItemGroup>
     <None Include="AGENTS.md" />
     <None Include="CODE_REVIEW_SUGGESTIONS.md" />
+    <None Include="run-tests.cmd" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="Assets\Registry\AssetRegistry.txt" />

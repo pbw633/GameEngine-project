@@ -457,33 +457,9 @@ void mouseInGridDetectionTest() {
 }
 
 #ifdef TEST_MODE  // debug-Test to run this
-void runAssetManagerTests() {
-	runTest("Texture manager initial state Test", textureManagerInitialStateTest);
-	runTest("Texture manager load Test", textureManagerLoadTest);
-	runTest("Texture manager names Test", textureManagerNamesTest);
-	runTest("Texture manager lookup Test", textureManagerLookupTest);
-	runTest("Texture manager remove Test", textureManagerRemoveTest);
-	runTest("Texture manager clear Test", textureManagerClearTest);
-	runTest("Texture manager empty errors Test", textureManagerEmptyErrorsTest);
-	runTest("Texture manager populated errors Test", textureManagerPopulatedErrorsTest);
-	runTest("Font manager initial state Test", fontManagerInitialStateTest);
-	runTest("Font manager load Test", fontManagerLoadTest);
-	runTest("Font manager names Test", fontManagerNamesTest);
-	runTest("Font manager reference Test", fontManagerReferenceTest);
-	runTest("Font manager remove Test", fontManagerRemoveTest);
-	runTest("Font manager clear Test", fontManagerClearTest);
-	runTest("Font manager empty errors Test", fontManagerEmptyErrorsTest);
-	runTest("Font manager populated errors Test", fontManagerPopulatedErrorsTest);
-	runTest("Asset registry load Test", assetRegistryLoadTest);
-	runTest("Asset registry errors Test", assetRegistryErrorsTest);
-}
 
 int main(int argc, char* argv[]) {
-	if (argc == 2 && std::string(argv[1]) == "--asset-registry") {
-		runAssetManagerTests();
-		return failedTests == 0 ? 0 : 1;
-	}
-
+	
 	// run tests
 	runTest("Min_Heap Insert Test", minHeapInsertTest);
 	runTest("Change F-Value To Less Than Parent Test", changeFValueToLessThanParentTest);
@@ -495,6 +471,7 @@ int main(int argc, char* argv[]) {
 	runTest("Remove items from storage Test", storageRemovalTest);
 	runTest("calculation of path for organism Test", organismPathCalculationTest);
 	runTest("calculation mouse to grid coordinates Test", mouseInGridDetectionTest);
+
 	// BasicButton
 	runTest("Get values from BasicButton Test", getBasicButtonValuesTest);
 	runTest("Set Width of basicButton Test", setBasicButtonWidthTest);
@@ -505,6 +482,7 @@ int main(int argc, char* argv[]) {
 	runTest("BasicButton inside RectangleShape Test", basicButtonInsideMenuTest);
 	runTest("BasicButton Get Point Test", basicButtonGetPointTest);
 	runTest("BasicButton Contains Point Test", basicButtonContainsPointTest);
+
 	// PolygonButton
 	runTest("Initialize PolygonButton Test", initPolygonButtonTest);
 	runTest("Add Point to PolygonButton Test", addPointToPolygonTest);
@@ -516,9 +494,31 @@ int main(int argc, char* argv[]) {
 	// BasicMenu
 	runTest("Get Center from BasicMenu Test", getBasicMenuCenterTest);
 	runTest("BasicMenu Button Press Test", basicMenuButtonPressTest);
+	runTest("BasicMenu Resize Limit Test", basicMenuResizeLimitTest);
 
-	// Asset managers
-	runAssetManagerTests();
+	// Texture manager
+	runTest("Texture manager initial state Test", textureManagerInitialStateTest);
+	runTest("Texture manager load Test", textureManagerLoadTest);
+	runTest("Texture manager names Test", textureManagerNamesTest);
+	runTest("Texture manager lookup Test", textureManagerLookupTest);
+	runTest("Texture manager remove Test", textureManagerRemoveTest);
+	runTest("Texture manager clear Test", textureManagerClearTest);
+	runTest("Texture manager empty errors Test", textureManagerEmptyErrorsTest);
+	runTest("Texture manager populated errors Test", textureManagerPopulatedErrorsTest);
+
+	// Font manager
+	runTest("Font manager initial state Test", fontManagerInitialStateTest);
+	runTest("Font manager load Test", fontManagerLoadTest);
+	runTest("Font manager names Test", fontManagerNamesTest);
+	runTest("Font manager reference Test", fontManagerReferenceTest);
+	runTest("Font manager remove Test", fontManagerRemoveTest);
+	runTest("Font manager clear Test", fontManagerClearTest);
+	runTest("Font manager empty errors Test", fontManagerEmptyErrorsTest);
+	runTest("Font manager populated errors Test", fontManagerPopulatedErrorsTest);
+
+	// Asset registry
+	runTest("Asset registry load Test", assetRegistryLoadTest);
+	runTest("Asset registry errors Test", assetRegistryErrorsTest);
 
 	// Number of failed tests
 	if (failedTests > 0) {

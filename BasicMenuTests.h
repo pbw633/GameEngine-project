@@ -8,3 +8,4 @@
 
 void getBasicMenuCenterTest();
 void basicMenuButtonPressTest();
+void basicMenuResizeLimitTest();

@@ -4,6 +4,7 @@
 #include "FontManager.h"
 #include "SoundManager.h"
 #include "TextureManager.h"
+#include "TestSfmlErrors.h"
 #include <Windows.h>
 #include <algorithm>
 #include <cstdio>
@@ -67,8 +68,8 @@ void assetRegistryLoadTest() {
 	if (!fixture.saveToFile(wavePath)) throw std::runtime_error("Could not write sound fixture");
 
 	const std::string registry =
-		"# Same name in different sections\n[textures]\nshared = Textures/Player/testSprites2.PNG\n"
-		"[fonts]\nshared = Fonts/alagard.ttf\n[sounds]\nshared = " + wavePath + "\nother = " + wavePath +
+		"# Same name in different sections\n[textures]\nshared = Assets/TestAssets/player.png\n"
+		"[fonts]\nshared = Assets/TestAssets/alagard.ttf\n[sounds]\nshared = " + wavePath + "\nother = " + wavePath +
 		"\n[button:play]\nposition = 200, 100\nsize = 160, 50\ntext = Play\nfont = shared\ntexture = shared\n"
 		"textSize = 24\ntextColor = 10, 20, 30, 255\nshapeColor = 40, 50, 60, 200\nshowButtonShape = true\n"
 		"[button:minimal]\nposition = -1.5, 2\nsize = 3, 4\ntext = A = B\nfont = shared\n";
@@ -137,7 +138,7 @@ void assetRegistryLoadTest() {
 	}
 	const auto& definition = buttons.getButtonDefinition("play");
 	if (definition.position != sf::Vector2f(200, 100) || definition.size != sf::Vector2f(160, 50) ||
-		definition.fontLocation != "Fonts/alagard.ttf" || definition.textureLocation != "Textures/Player/testSprites2.PNG" ||
+		definition.fontLocation != "Assets/TestAssets/alagard.ttf" || definition.textureLocation != "Assets/TestAssets/player.png" ||
 		definition.text != "Play" || definition.textSize != 24 || definition.textColor != sf::Color(10, 20, 30, 255) ||
 		definition.shapeColor != sf::Color(40, 50, 60, 200) || !definition.showButtonShape) {
 		throw std::runtime_error("Registry button definition did not match");
@@ -157,8 +158,8 @@ void assetRegistryErrorsTest() {
 	expectError<std::invalid_argument>([]() { AssetManager assets(""); });
 	TemporaryFile file;
 	const std::string registry =
-		"[textures]\nmissingFile=Textures/missing-registry-test.png\n"
-		"[fonts]\nonlyFont=Fonts/alagard.ttf\n[sounds]\n"
+		"[textures]\nmissingFile=Assets/TestAssets/missing-registry-test.png\n"
+		"[fonts]\nonlyFont=Assets/TestAssets/alagard.ttf\n[sounds]\n"
 		"[button:bad]\nposition=0,0\nsize=1,1\nfont=missing\n"
 		"[button:badColor]\nposition=0,0\nsize=1,1\nshapeColor=256,0,0,255\n";
 	writeRegistry(file.path, registry);
@@ -167,9 +168,9 @@ void assetRegistryErrorsTest() {
 	SoundManager sounds;
 	ButtonManager buttons;
 	expectError<std::invalid_argument>([&]() { textures.loadTextureFromRegistry("onlyFont", file.path); });
-	expectError<std::runtime_error>([&]() { textures.loadTextureFromRegistry("missingFile", file.path); });
+	TestSfmlErrors::expectLoadFailure("Failed to load image \"Assets/TestAssets/missing-registry-test.png\"", [&]() { textures.loadTextureFromRegistry("missingFile", file.path); });
 	expectError<std::invalid_argument>([&]() { sounds.loadSoundFromRegistry("missing", file.path); });
-	expectError<std::runtime_error>([&]() { sounds.loadSound("missing", "missing-registry-test.wav"); });
+	TestSfmlErrors::expectLoadFailure("Failed to open sound file \"Assets/TestAssets/missing-registry-test.wav\"", [&]() { sounds.loadSound("missing", "Assets/TestAssets/missing-registry-test.wav"); });
 	expectError<std::invalid_argument>([&]() { sounds.getSound("missing"); });
 	expectError<std::invalid_argument>([&]() { sounds.removeSound("missing"); });
 	expectError<std::invalid_argument>([&]() { buttons.loadButtonFromRegistry("bad", file.path); });
@@ -178,10 +179,10 @@ void assetRegistryErrorsTest() {
 	expectError<std::invalid_argument>([&]() { fonts.loadFontFromRegistry("onlyFont", file.path); });
 	expectError<std::runtime_error>([&]() { AssetManager::getAssetPath(file.path + ".missing", "fonts", "onlyFont"); });
 	for (const std::string& invalid : {
-		std::string("[fonts\nonlyFont=Fonts/alagard.ttf\n"),
-		std::string("[fonts]\nonlyFont=Fonts/alagard.ttf\nonlyFont=other\n"),
+		std::string("[fonts\nonlyFont=Assets/TestAssets/alagard.ttf\n"),
+		std::string("[fonts]\nonlyFont=Assets/TestAssets/alagard.ttf\nonlyFont=other\n"),
 		std::string("[fonts]\n[fonts]\n"), std::string("[unknown]\nx=y\n"),
-		std::string("[fonts]\nonlyFont=\n"), std::string("onlyFont=Fonts/alagard.ttf\n") }) {
+		std::string("[fonts]\nonlyFont=\n"), std::string("onlyFont=Assets/TestAssets/alagard.ttf\n") }) {
 		writeRegistry(file.path, invalid);
 		expectError<std::runtime_error>([&]() { fonts.loadFontFromRegistry("onlyFont", file.path); });
 	}

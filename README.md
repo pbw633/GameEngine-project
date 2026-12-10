@@ -35,4 +35,6 @@ showButtonShape = true
 
 `position` and `size` are required; other properties are optional. `font` and `texture` are names in their respective registry sections, and nonempty text requires a font. Colors are comma-separated RGBA integers from 0 to 255. `showButtonShape` is `true` or `false`. Call `assets.loadButton("play")`, then `assets.getButtonManager().createButton("play", callback)`; callbacks are supplied in code. Likewise, call `assets.loadSound(name)` and use `assets.getSoundManager().getSound(name)` for a sound buffer.
 
-To run the asset manager tests, build `Debug-Test|Win32` and run `Debug-Test\simple game.exe --asset-registry` from the project directory.
+Build `Debug-Test|Win32` and run `run-tests.cmd` to run the tests, or use `run-tests.cmd --asset-registry` or `run-tests.cmd --basic-menu-resize` for focused tests.
+
+Test fixtures are in `Assets/TestAssets`; the default-registry integration check also verifies the game registry and its assets. Missing-file tests deliberately use nonexistent paths and check the resulting SFML diagnostics. The launcher and Visual Studio's `Debug-Test|Win32` debugger use OpenAL's null audio backend, so these runs do not test audible playback or depend on an audio device. When launching the test executable directly, set `ALSOFT_DRIVERS=null` in the environment before starting it.

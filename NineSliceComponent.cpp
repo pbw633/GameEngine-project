@@ -223,7 +223,11 @@ void NineSliceComponent::expandUpToPoint(sf::Vector2i point) {
 		
 
 		sf::Vector2i upperMiddleSpriteDimensions = subSprites[1].getTextureRect().getSize();
-		
+		if (this->spritePartitions[6].getPosition().y -
+			(point.y - upperMiddleSpriteDimensions.y / 2 + this->spritePartitions[0].getSize().y) < 0) {
+			return;
+		}
+
 		// move the top partitions up to the point
 		for (int i=0; i<3; i++) {
 			this->subSprites[i].setPosition(this->subSprites[i].getPosition().x, point.y - upperMiddleSpriteDimensions.y/2);
@@ -267,6 +271,10 @@ void NineSliceComponent::expandDownToPoint(sf::Vector2i point) {
 
 
 		sf::Vector2i lowerMiddleSpriteDimensions = subSprites[7].getTextureRect().getSize();
+		if (point.y - lowerMiddleSpriteDimensions.y / 2 -
+			(this->spritePartitions[0].getSize().y + this->spritePartitions[0].getPosition().y) < 0) {
+			return;
+		}
 
 		// move the down partitions up to the point
 		for (int i = 6; i < 9; i++) {
@@ -311,6 +319,12 @@ void NineSliceComponent::expandLeftToPoint(sf::Vector2i point) {
 
 
 		sf::Vector2i middleLeftSpriteDimensions = subSprites[3].getTextureRect().getSize();
+		for (int j = 0; j < 3; j++) {
+			if (spritePartitions[j * 3 + 1].getPosition().x + spritePartitions[j * 3 + 1].getSize().x -
+				(point.x - middleLeftSpriteDimensions.x / 2 + spritePartitions[j * 3].getSize().x) < 0) {
+				return;
+			}
+		}
 
 		// move the left partitions up to the left
 		for (int i = 0; i < 3; i++) {
@@ -359,6 +373,11 @@ void NineSliceComponent::expandRightToPoint(sf::Vector2i point) {
 
 
 		sf::Vector2i middleRightSpriteDimensions = subSprites[5].getTextureRect().getSize();
+		for (int j = 0; j < 3; j++) {
+			if (point.x - middleRightSpriteDimensions.x / 2 - spritePartitions[j * 3 + 1].getPosition().x < 0) {
+				return;
+			}
+		}
 
 		// move the left partitions up to the left
 		for (int i = 0; i < 3; i++) {

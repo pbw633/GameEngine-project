@@ -419,10 +419,14 @@
     <ClInclude Include="AssetRegistryTests.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="TestSfmlErrors.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="CODE_REVIEW_SUGGESTIONS.md" />
     <None Include="AGENTS.md" />
+    <None Include="run-tests.cmd" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="Assets\Registry\AssetRegistry.txt" />

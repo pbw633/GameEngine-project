@@ -209,6 +209,7 @@ void BasicMenu::updateButtons() {
 		
 		float posX = this->getCenterSprite().getGlobalBounds().getPosition().x + this->getCenterSprite().getTextureRect().getSize().x * this->getCenterSprite().getScale().x / 2;
 		for (int i = 0; i < numOfButtons; i++) {
+			int newButtonWidth = this->getCenterSprite().getTextureRect().getSize().x * this->getCenterSprite().getScale().x;
 			this->getButtons()[i]->setSize(sf::Vector2f(this->getCenterSprite().getTextureRect().getSize().x * this->getCenterSprite().getScale().x,
 															this->getButtons()[i]->getSize().y));
 

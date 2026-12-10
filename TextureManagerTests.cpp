@@ -1,5 +1,6 @@
 #include "TextureManagerTests.h"
 #include "TextureManager.h"
+#include "TestSfmlErrors.h"
 #include <stdexcept>
 #include <vector>
 
@@ -22,8 +23,8 @@ void textureManagerInitialStateTest() {
 void textureManagerLoadTest() {
 	// Setup
 	TextureManager manager;
-	const std::string playerPath = "Textures/Player/testSprites2.png";
-	const std::string menuPath = "Textures/Menu/pauseMenu.png";
+	const std::string playerPath = "Assets/TestAssets/player.png";
+	const std::string menuPath = "Assets/TestAssets/menu.png";
 	sf::Image playerImage;
 	sf::Image menuImage;
 	bool playerFixtureLoaded = playerImage.loadFromFile(playerPath);
@@ -55,8 +56,8 @@ void textureManagerNamesTest() {
 	const bool expectedMissing = false;
 
 	// Act
-	manager.loadTexture("player", "Textures/Player/testSprites2.png");
-	manager.loadTexture("menu", "Textures/Menu/pauseMenu.png");
+	manager.loadTexture("player", "Assets/TestAssets/player.png");
+	manager.loadTexture("menu", "Assets/TestAssets/menu.png");
 	bool returnedPlayerFound = manager.containsTexture("player");
 	bool returnedMenuFound = manager.containsTexture("menu");
 	bool returnedMissing = manager.containsTexture("missing");
@@ -75,8 +76,8 @@ void textureManagerNamesTest() {
 void textureManagerLookupTest() {
 	// Setup
 	TextureManager manager;
-	manager.loadTexture("player", "Textures/Player/testSprites2.png");
-	manager.loadTexture("menu", "Textures/Menu/pauseMenu.png");
+	manager.loadTexture("player", "Assets/TestAssets/player.png");
+	manager.loadTexture("menu", "Assets/TestAssets/menu.png");
 	const sf::Texture* expectedAddress = &manager.getTexturePairs()[0].second;
 
 	// Act
@@ -92,10 +93,10 @@ void textureManagerRemoveTest() {
 	// Setup
 	TextureManager manager;
 	sf::Image menuImage;
-	bool menuFixtureLoaded = menuImage.loadFromFile("Textures/Menu/pauseMenu.png");
+	bool menuFixtureLoaded = menuImage.loadFromFile("Assets/TestAssets/menu.png");
 	sf::Vector2u expectedMenuSize = menuImage.getSize();
-	manager.loadTexture("player", "Textures/Player/testSprites2.png");
-	manager.loadTexture("menu", "Textures/Menu/pauseMenu.png");
+	manager.loadTexture("player", "Assets/TestAssets/player.png");
+	manager.loadTexture("menu", "Assets/TestAssets/menu.png");
 	const bool expectedPlayerFound = false;
 	const bool expectedMenuFound = true;
 	const size_t expectedCount = 1;
@@ -119,7 +120,7 @@ void textureManagerRemoveTest() {
 void textureManagerClearTest() {
 	// Setup
 	TextureManager manager;
-	manager.loadTexture("menu", "Textures/Menu/pauseMenu.png");
+	manager.loadTexture("menu", "Assets/TestAssets/menu.png");
 	const size_t expectedCount = 0;
 	const bool expectedFound = false;
 
@@ -141,16 +142,16 @@ void textureManagerEmptyErrorsTest() {
 	const size_t expectedCount = 0;
 	bool getThrew = false;
 	bool removeThrew = false;
-	bool missingFileThrew = false;
+	const std::string missingPath = "Assets/TestAssets/missing-test-texture.png";
 
 	// Act
 	try { manager.getTexture("missing"); } catch (const std::runtime_error&) { getThrew = true; }
 	try { manager.unLoadTexture("missing"); } catch (const std::runtime_error&) { removeThrew = true; }
-	try { manager.loadTexture("missing", "Textures/missing-test-texture.png"); } catch (const std::runtime_error&) { missingFileThrew = true; }
+	TestSfmlErrors::expectLoadFailure("Failed to load image \"" + missingPath + "\"", [&]() { manager.loadTexture("missing", missingPath); });
 	size_t returnedCount = manager.getTexturePairs().size();
 
 	// Assert
-	if (getThrew != expectedException || removeThrew != expectedException || missingFileThrew != expectedException) {
+	if (getThrew != expectedException || removeThrew != expectedException) {
 		throw std::runtime_error("Texture manager did not reject an invalid empty-manager operation");
 	}
 	if (returnedCount != expectedCount) {
@@ -161,7 +162,7 @@ void textureManagerEmptyErrorsTest() {
 void textureManagerPopulatedErrorsTest() {
 	// Setup
 	TextureManager manager;
-	manager.loadTexture("player", "Textures/Player/testSprites2.png");
+	manager.loadTexture("player", "Assets/TestAssets/player.png");
 	const bool expectedException = true;
 	const bool expectedFound = true;
 	const size_t expectedCount = 1;
@@ -170,7 +171,7 @@ void textureManagerPopulatedErrorsTest() {
 	bool removeThrew = false;
 
 	// Act
-	try { manager.loadTexture("player", "Textures/Menu/pauseMenu.png"); } catch (const std::invalid_argument&) { duplicateThrew = true; }
+	try { manager.loadTexture("player", "Assets/TestAssets/menu.png"); } catch (const std::invalid_argument&) { duplicateThrew = true; }
 	try { manager.getTexture("missing"); } catch (const std::invalid_argument&) { getThrew = true; }
 	try { manager.unLoadTexture("missing"); } catch (const std::invalid_argument&) { removeThrew = true; }
 	size_t returnedCount = manager.getTexturePairs().size();
