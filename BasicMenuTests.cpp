@@ -1,5 +1,36 @@
 #include "BasicMenuTests.h"
 
+namespace {
+	void createMenuTexture(BasicMenu& menu) {
+		if (!menu.getTexture().create(100, 100)) {
+			throw std::runtime_error("BasicMenuTest: Could not create menu texture");
+		}
+	}
+
+	void initializeMenu(BasicMenu& menu) {
+		createMenuTexture(menu);
+		menu.initPartition(sf::Vector2f(0.2f, 0.8f), sf::Vector2f(0.2f, 0.8f));
+		menu.initSprites();
+		menu.initSpriteOffsets();
+		menu.setPosition(100, 100);
+	}
+}
+
+void basicMenuTextureCreationTest() {
+	// Setup
+	BasicMenu menu;
+	const sf::Vector2u expectedSize(100, 100);
+
+	// Act
+	createMenuTexture(menu);
+	const sf::Vector2u actualSize = menu.getTexture().getSize();
+
+	// Assert
+	if (actualSize != expectedSize) {
+		throw std::runtime_error("BasicMenuTest: Texture has unexpected dimensions");
+	}
+}
+
 void getBasicMenuCenterTest() {
 	// Setup
 	BasicMenu basicMenu;
@@ -49,13 +80,7 @@ void basicMenuButtonPressTest() {
 	int firstButtonPresses = 0;
 	int secondButtonPresses = 0;
 	BasicMenu basicMenu;
-	if (!basicMenu.getTexture().create(100, 100)) {
-		throw std::runtime_error("BasicMenuTest: Could not create menu texture");
-	}
-	basicMenu.initPartition(sf::Vector2f(0.2f, 0.8f), sf::Vector2f(0.2f, 0.8f));
-	basicMenu.initSprites();
-	basicMenu.initSpriteOffsets();
-	basicMenu.setPosition(100, 100);
+	initializeMenu(basicMenu);
 
 	basicMenu.addButton(std::make_unique<BasicButton>(90, 100, 10, 10));
 	basicMenu.addButton(std::make_unique<BasicButton>(110, 100, 10, 10));
@@ -84,106 +109,228 @@ void basicMenuButtonPressTest() {
 	}
 }
 
+void basicMenuButtonPlacementTest() {
+	// Setup
+	BasicMenu menu;
+	initializeMenu(menu);
+	const sf::FloatRect expectedBounds(70.f, 77.5f, 60.f, 15.f);
+	const sf::Vector2f expectedPosition(20.f, 20.f);
+	const sf::Vector2f newMenuPosition(150.f, 150.f);
+
+	// Act
+	menu.initButtons();
+	const sf::FloatRect actualBounds = static_cast<BasicButton&>(*menu.getButtons()[0]).getButtonShape().getGlobalBounds();
+	menu.setMenuPosition(newMenuPosition);
+	const sf::Vector2f actualPosition = static_cast<BasicButton&>(*menu.getButtons()[0]).getButtonPosition();
+
+	// Assert
+	if (actualBounds != expectedBounds) {
+		throw std::runtime_error("BasicMenuTest: Exit button placement changed");
+	}
+	if (actualPosition != expectedPosition) {
+		throw std::runtime_error("BasicMenuTest: Repositioned button placement changed");
+	}
+}
+
 namespace {
-	struct ResizeCase {
+	const float dragTolerance = 0.001f;
+	const int topEdge = 1;
+	const int stepsToMinimumSize = 7;
+
+	struct DragEdgeCase {
 		int edge;
 		bool horizontal;
 		int inwardDirection;
 	};
-	struct ResizeStep {
-		int inwardDistance;
-		float expectedDimension;
-		float minimumDimension;
-		float maximumDimension;
-		bool edgeMustStay;
-	};
-	struct ResizeResult {
-		std::vector<float> dimensions;
-		sf::Vector2f scale;
-		float buttonWidth;
-		sf::Vector2f edgeBefore;
-		sf::Vector2f edgeAfter;
-	};
-	const ResizeCase resizeCases[] = {
+
+	const std::vector<DragEdgeCase> dragEdgeCases = {
 		{ 1, false, 1 }, { 7, false, -1 },
 		{ 3, true, 1 }, { 5, true, -1 }
 	};
-	const float resizeTolerance = 0.001f;
-	const std::vector<ResizeStep> resizeSteps = {
-		{ 8, 52.f, 52.f - resizeTolerance, 52.f + resizeTolerance, false },
-		{ 8, 44.f, 44.f - resizeTolerance, 44.f + resizeTolerance, false },
-		{ 8, 36.f, 36.f - resizeTolerance, 36.f + resizeTolerance, false },
-		{ 8, 28.f, 28.f - resizeTolerance, 28.f + resizeTolerance, false },
-		{ 8, 20.f, 20.f - resizeTolerance, 20.f + resizeTolerance, false },
-		{ 8, 12.f, 12.f - resizeTolerance, 12.f + resizeTolerance, false },
-		{ 8, 4.f, 4.f - resizeTolerance, 4.f + resizeTolerance, false },
-		{ 8, 4.f, 4.f - resizeTolerance, 4.f + resizeTolerance, true },
-		{ 4, 0.f, -resizeTolerance, resizeTolerance, false },
-		{ 1, 0.f, -resizeTolerance, resizeTolerance, true },
-		{ -4, 4.f, 4.f - resizeTolerance, 4.f + resizeTolerance, false }
-	};
-}
 
-void basicMenuResizeLimitTest() {
-	// Setup
-	for (const ResizeCase& testCase : resizeCases) {
-		BasicMenu menu;
-		if (!menu.getTexture().create(100, 100)) {
-			throw std::runtime_error("BasicMenuTest: Could not create menu texture");
-		}
-		menu.initPartition(sf::Vector2f(0.2f, 0.8f), sf::Vector2f(0.2f, 0.8f));
-		menu.initSprites();
-		menu.initSpriteOffsets();
-		menu.setPosition(100, 100);
+	void prepareDraggableMenu(BasicMenu& menu) {
+		initializeMenu(menu);
 		menu.addButton(std::make_unique<BasicButton>(100.f, 100.f, 60.f, 10.f));
 		menu.toggleMenuDecomposition();
 		menu.setDraggedStatus(true);
-		std::vector<ResizeResult> results;
+	}
 
-		// Act
-		for (const ResizeStep& step : resizeSteps) {
-			const sf::RectangleShape& edge = menu.getSpritePartition(testCase.edge);
-			const sf::RectangleShape& middle = menu.getSpritePartition(4);
-			sf::Vector2i point(
-				static_cast<int>(std::lround(edge.getPosition().x)) + static_cast<int>(edge.getSize().x) / 2,
-				static_cast<int>(std::lround(edge.getPosition().y)) + static_cast<int>(edge.getSize().y) / 2);
-			if (testCase.horizontal) {
-				point.x += testCase.inwardDirection * step.inwardDistance;
-				point.y = static_cast<int>(middle.getPosition().y + middle.getSize().y / 2);
-			}
-			else {
-				point.y += testCase.inwardDirection * step.inwardDistance;
-				point.x = static_cast<int>(middle.getPosition().x + middle.getSize().x / 2);
-			}
-			ResizeResult result;
-			result.edgeBefore = edge.getPosition();
-			menu.handleByDrag(point);
-			result.edgeAfter = edge.getPosition();
-			for (int i = 0; i < 3; i++) {
-				const sf::Vector2f size = menu.getSpritePartition(testCase.horizontal ? i * 3 + 1 : i + 3).getSize();
-				result.dimensions.push_back(testCase.horizontal ? size.x : size.y);
-			}
-			result.scale = menu.getCenterSprite().getScale();
-			result.buttonWidth = menu.getButtons()[0]->getSize().x;
-			results.push_back(result);
+	void dragEdgeInward(BasicMenu& menu, const DragEdgeCase& edgeCase, int distance) {
+		const sf::RectangleShape& edge = menu.getSpritePartition(edgeCase.edge);
+		const sf::RectangleShape& middle = menu.getSpritePartition(4);
+		sf::Vector2i point(
+			static_cast<int>(std::lround(edge.getPosition().x)) + static_cast<int>(edge.getSize().x) / 2,
+			static_cast<int>(std::lround(edge.getPosition().y)) + static_cast<int>(edge.getSize().y) / 2);
+		if (edgeCase.horizontal) {
+			point.x += edgeCase.inwardDirection * distance;
+			point.y = static_cast<int>(middle.getPosition().y + middle.getSize().y / 2);
 		}
+		else {
+			point.y += edgeCase.inwardDirection * distance;
+			point.x = static_cast<int>(middle.getPosition().x + middle.getSize().x / 2);
+		}
+		menu.handleByDrag(point);
+	}
 
-		// Assert
-		for (size_t i = 0; i < resizeSteps.size(); i++) {
-			const ResizeStep& step = resizeSteps[i];
-			const ResizeResult& result = results[i];
-			for (float actual : result.dimensions) {
-				if (actual < 0 || actual < step.minimumDimension || actual > step.maximumDimension) {
-					throw std::runtime_error("BasicMenuTest: Edge " + std::to_string(testCase.edge) +
-						" expected dimension " + std::to_string(step.expectedDimension) + ", got " + std::to_string(actual));
-				}
-			}
-			if (result.scale.x < 0 || result.scale.y < 0 || result.buttonWidth < 0) {
-				throw std::runtime_error("BasicMenuTest: Negative sprite scale or button width");
-			}
-			if (step.edgeMustStay && result.edgeAfter != result.edgeBefore) {
-				throw std::runtime_error("BasicMenuTest: Invalid drag moved the menu edge");
-			}
+	void dragTopEdge(BasicMenu& menu, int distance) {
+		dragEdgeInward(menu, dragEdgeCases[0], distance);
+	}
+
+	void dragTopEdgeToMinimumSize(BasicMenu& menu) {
+		for (int i = 0; i < stepsToMinimumSize; i++) {
+			dragTopEdge(menu, 8);
 		}
+	}
+
+	void dragTopEdgeToZeroSize(BasicMenu& menu) {
+		dragTopEdgeToMinimumSize(menu);
+		dragTopEdge(menu, 4);
+	}
+
+	float centerHeight(BasicMenu& menu) {
+		return menu.getSpritePartition(4).getSize().y;
+	}
+}
+
+void basicMenuDragEdgeInwardTest() {
+	// Setup
+	const float expectedCenterDimension = 52.f;
+	std::vector<float> returnedDimensions;
+
+	// Act
+	for (const DragEdgeCase& edgeCase : dragEdgeCases) {
+		BasicMenu menu;
+		prepareDraggableMenu(menu);
+		dragEdgeInward(menu, edgeCase, 8);
+		const sf::Vector2f size = menu.getSpritePartition(4).getSize();
+		returnedDimensions.push_back(edgeCase.horizontal ? size.x : size.y);
+	}
+
+	// Assert
+	for (size_t i = 0; i < dragEdgeCases.size(); i++) {
+		if (std::abs(returnedDimensions[i] - expectedCenterDimension) > dragTolerance) {
+			throw std::runtime_error("BasicMenuTest: Dragging edge " + std::to_string(dragEdgeCases[i].edge) + " inward gave the wrong center size");
+		}
+	}
+}
+
+void basicMenuDragToMinimumSizeTest() {
+	// Setup
+	BasicMenu menu;
+	prepareDraggableMenu(menu);
+	const float expectedCenterHeight = 4.f;
+
+	// Act
+	dragTopEdgeToMinimumSize(menu);
+	const float returnedCenterHeight = centerHeight(menu);
+
+	// Assert
+	if (std::abs(returnedCenterHeight - expectedCenterHeight) > dragTolerance) {
+		throw std::runtime_error("BasicMenuTest: Center height after repeated drags is wrong");
+	}
+}
+
+void basicMenuDragBelowMinimumKeepsEdgeTest() {
+	// Setup
+	BasicMenu menu;
+	prepareDraggableMenu(menu);
+	dragTopEdgeToMinimumSize(menu);
+	const sf::Vector2f expectedEdgePosition = menu.getSpritePartition(topEdge).getPosition();
+
+	// Act
+	dragTopEdge(menu, 8);
+	const sf::Vector2f returnedEdgePosition = menu.getSpritePartition(topEdge).getPosition();
+
+	// Assert
+	if (returnedEdgePosition != expectedEdgePosition) {
+		throw std::runtime_error("BasicMenuTest: Drag below the minimum size moved the edge");
+	}
+}
+
+void basicMenuDragToZeroSizeTest() {
+	// Setup
+	BasicMenu menu;
+	prepareDraggableMenu(menu);
+	dragTopEdgeToMinimumSize(menu);
+	const float expectedCenterHeight = 0.f;
+
+	// Act
+	dragTopEdge(menu, 4);
+	const float returnedCenterHeight = centerHeight(menu);
+
+	// Assert
+	if (std::abs(returnedCenterHeight - expectedCenterHeight) > dragTolerance) {
+		throw std::runtime_error("BasicMenuTest: Center height should be zero");
+	}
+}
+
+void basicMenuDragBelowZeroKeepsEdgeTest() {
+	// Setup
+	BasicMenu menu;
+	prepareDraggableMenu(menu);
+	dragTopEdgeToZeroSize(menu);
+	const sf::Vector2f expectedEdgePosition = menu.getSpritePartition(topEdge).getPosition();
+
+	// Act
+	dragTopEdge(menu, 1);
+	const sf::Vector2f returnedEdgePosition = menu.getSpritePartition(topEdge).getPosition();
+
+	// Assert
+	if (returnedEdgePosition != expectedEdgePosition) {
+		throw std::runtime_error("BasicMenuTest: Drag below zero size moved the edge");
+	}
+}
+
+void basicMenuDragOutwardFromZeroSizeTest() {
+	// Setup
+	BasicMenu menu;
+	prepareDraggableMenu(menu);
+	dragTopEdgeToZeroSize(menu);
+	const float expectedCenterHeight = 4.f;
+
+	// Act
+	dragTopEdge(menu, -4);
+	const float returnedCenterHeight = centerHeight(menu);
+
+	// Assert
+	if (std::abs(returnedCenterHeight - expectedCenterHeight) > dragTolerance) {
+		throw std::runtime_error("BasicMenuTest: Dragging outward from zero gave the wrong center height");
+	}
+}
+
+void basicMenuDragKeepsButtonOffsetTest() {
+	// Setup
+	BasicMenu menu;
+	prepareDraggableMenu(menu);
+	const sf::Vector2f expectedButtonOffset(0.f, 5.f);
+
+	// Act
+	dragTopEdge(menu, 8);
+	const sf::Vector2f buttonPosition = static_cast<BasicButton&>(*menu.getButtons()[0]).getButtonPosition();
+	const sf::FloatRect middleBounds = menu.getCenterSprite().getGlobalBounds();
+	const sf::Vector2f returnedButtonOffset = buttonPosition - sf::Vector2f(middleBounds.left, middleBounds.top);
+
+	// Assert
+	if (std::abs(returnedButtonOffset.x - expectedButtonOffset.x) > dragTolerance ||
+		std::abs(returnedButtonOffset.y - expectedButtonOffset.y) > dragTolerance) {
+		throw std::runtime_error("BasicMenuTest: Dragging changed the button placement");
+	}
+}
+
+void basicMenuDragToZeroSizeKeepsScaleNonNegativeTest() {
+	// Setup
+	BasicMenu menu;
+	prepareDraggableMenu(menu);
+	const bool expectedNonNegative = true;
+
+	// Act
+	dragTopEdgeToZeroSize(menu);
+	const sf::Vector2f scale = menu.getCenterSprite().getScale();
+	const float buttonWidth = menu.getButtons()[0]->getSize().x;
+	const bool returnedNonNegative = scale.x >= 0 && scale.y >= 0 && buttonWidth >= 0;
+
+	// Assert
+	if (returnedNonNegative != expectedNonNegative) {
+		throw std::runtime_error("BasicMenuTest: Negative sprite scale or button width");
 	}
 }

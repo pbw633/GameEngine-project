@@ -425,7 +425,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="CODE_REVIEW_SUGGESTIONS.md" />
-    <None Include="AGENTS.md" />
     <None Include="run-tests.cmd" />
   </ItemGroup>
   <ItemGroup>

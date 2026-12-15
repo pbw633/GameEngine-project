@@ -20,8 +20,8 @@ void getBasicButtonValuesTest() {
 
 	int expectedWidth = width;
 	int expectedHeight = height;
-	int expectedXValue = xValue - width / 2;
-	int expectedYValue = yValue - height / 2;
+	int expectedXValue = xValue;
+	int expectedYValue = yValue;
 
 
 	// Act
@@ -117,8 +117,8 @@ void setBasicButtonPositionTest() {
 	int xValueChange = 150;
 	int yValueChange = 250;
 
-	sf::Vector2f expectedPositonBeforeChange(xValue - dim / 2, yValue - dim / 2);
-	sf::Vector2f expectedPositonAfterChange(xValueChange - dim / 2, yValueChange - dim / 2);
+	sf::Vector2f expectedPositonBeforeChange(xValue, yValue);
+	sf::Vector2f expectedPositonAfterChange(xValueChange, yValueChange);
 
 	// Act
 	sf::Vector2f returnedBasicPositionBefore = basicButton.getButtonPosition();
@@ -133,6 +133,14 @@ void setBasicButtonPositionTest() {
 	}
 	if (expectedPositonAfterChange.x != returnedBasicPositionAfter.x || expectedPositonAfterChange.y != returnedBasicPositionAfter.y) {
 		throw std::runtime_error("Did not get expected position of basicButton after change");
+	}
+
+	BasicButton textButton;
+	textButton.initFont("Assets/TestAssets/alagard.ttf");
+	textButton.initButtonByText(35.f, 45.f, "Button");
+	if (textButton.getButtonPosition() != sf::Vector2f(35.f, 45.f) ||
+		textButton.getTextPosition() != sf::Vector2f(35.f, 45.f)) {
+		throw std::runtime_error("Text button was not initialized at its upper-left position");
 	}
 
 }
@@ -193,7 +201,7 @@ void basicButtonInsideMenuTest() {
 	// button
 	int width = 10;
 	int height = 150;
-	BasicButton basicButton = BasicButton(100, 100, width, height);
+	BasicButton basicButton = BasicButton(100, 25, width, height);
 
 	// Menu
 	int menuWidth = 200;
@@ -207,7 +215,7 @@ void basicButtonInsideMenuTest() {
 
 	// Act
 	bool returnedValueBeforeMovement = basicButton.buttonInsideMenu(menuShape);
-	basicButton.setPosition(sf::Vector2f(0,100));
+	basicButton.setPosition(sf::Vector2f(-1,25));
 	bool returnedValueAfterMovement = basicButton.buttonInsideMenu(menuShape);
 
 
@@ -224,10 +232,10 @@ void basicButtonInsideMenuTest() {
 void basicButtonGetPointTest() {
 	// Setup
 	BasicButton basicButton = BasicButton(70, 70, 100, 100);
-	sf::Vector2f expectedPoint0(20, 20);
-	sf::Vector2f expectedPoint1(120, 20);
-	sf::Vector2f expectedPoint2(120, 120);
-	sf::Vector2f expectedPoint3(20, 120);	
+	sf::Vector2f expectedPoint0(70, 70);
+	sf::Vector2f expectedPoint1(170, 70);
+	sf::Vector2f expectedPoint2(170, 170);
+	sf::Vector2f expectedPoint3(70, 170);
 
 	// Act
 	sf::Vector2f returnedPoint0 = basicButton.getPoint(0);

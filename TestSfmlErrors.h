@@ -5,6 +5,14 @@
 #include <stdexcept>
 #include <string>
 
+namespace TestExceptions {
+template <typename Exception, typename Action>
+bool throwsException(Action action) {
+	try { action(); } catch (const Exception&) { return true; }
+	return false;
+}
+}
+
 namespace TestSfmlErrors {
 class Capture {
 public:

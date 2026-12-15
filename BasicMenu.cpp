@@ -14,10 +14,10 @@ void BasicMenu::initBasicMenuByRectangleShape(sf::Vector2f position, float width
 void BasicMenu::initButtons() {
 	sf::Sprite middleSprite = this->getCenterSprite();
 	
-	auto exitButton = std::make_unique<BasicButton>(middleSprite.getGlobalBounds().getPosition().x + middleSprite.getTextureRect().getSize().x * middleSprite.getScale().x/2,
-														middleSprite.getGlobalBounds().getPosition().y + middleSprite.getTextureRect().getSize().y / 4,
-														middleSprite.getTextureRect().getSize().x,
-														middleSprite.getTextureRect().getSize().y / 4);
+	auto exitButton = std::make_unique<BasicButton>(middleSprite.getGlobalBounds().getPosition().x + middleSprite.getTextureRect().getSize().x * middleSprite.getScale().x/2 - middleSprite.getTextureRect().getSize().x/2.f,
+																middleSprite.getGlobalBounds().getPosition().y + (middleSprite.getTextureRect().getSize().y / 4) / 2.f,
+																middleSprite.getTextureRect().getSize().x,
+																middleSprite.getTextureRect().getSize().y / 4);
 
 	exitButton->initFont("Fonts/alagard.ttf");
 	
@@ -45,7 +45,7 @@ void BasicMenu::setMenuPosition(sf::Vector2f position) {
 			sf::Vector2f position = sf::Vector2f(this->getCenterSprite().getTextureRect().getPosition().x + (this->getCenterSprite().getTextureRect().getSize().y * this->getCenterSprite().getScale().x/2), 
 													this->getCenterSprite().getTextureRect().getPosition().y + this->getButtons()[i]->getSize().y * this->getCenterSprite().getScale().y/2);
 			
-			this->getButtons()[i]->setPosition(position);
+			this->getButtons()[i]->setPosition(position - this->getButtons()[i]->getSize() / 2.f);
 		}
 	}
 }
@@ -213,7 +213,7 @@ void BasicMenu::updateButtons() {
 			this->getButtons()[i]->setSize(sf::Vector2f(this->getCenterSprite().getTextureRect().getSize().x * this->getCenterSprite().getScale().x,
 															this->getButtons()[i]->getSize().y));
 
-			this->getButtons()[i]->setPosition(sf::Vector2f(posX, this->getCenterSprite().getGlobalBounds().getPosition().y + this->getButtons()[i]->getSize().y));
+			this->getButtons()[i]->setPosition(sf::Vector2f(posX, this->getCenterSprite().getGlobalBounds().getPosition().y + this->getButtons()[i]->getSize().y) - this->getButtons()[i]->getSize() / 2.f);
 		}
 	}
 }

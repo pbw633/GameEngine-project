@@ -6,7 +6,7 @@
 #include <vector>
 #include "BasicButton.h"
 
-// A reusable description; position is the center of the button.
+// A reusable description; position is the upper-left corner of the button.
 struct BasicButtonDefinition {
 	sf::Vector2f position = sf::Vector2f(0.f, 0.f);
 	sf::Vector2f size = sf::Vector2f(0.f, 0.f);

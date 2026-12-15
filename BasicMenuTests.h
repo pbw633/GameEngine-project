@@ -6,6 +6,15 @@
 
 
 
+void basicMenuTextureCreationTest();
 void getBasicMenuCenterTest();
 void basicMenuButtonPressTest();
-void basicMenuResizeLimitTest();
+void basicMenuButtonPlacementTest();
+void basicMenuDragEdgeInwardTest();
+void basicMenuDragToMinimumSizeTest();
+void basicMenuDragBelowMinimumKeepsEdgeTest();
+void basicMenuDragToZeroSizeTest();
+void basicMenuDragBelowZeroKeepsEdgeTest();
+void basicMenuDragOutwardFromZeroSizeTest();
+void basicMenuDragKeepsButtonOffsetTest();
+void basicMenuDragToZeroSizeKeepsScaleNonNegativeTest();

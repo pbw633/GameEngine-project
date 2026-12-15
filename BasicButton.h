@@ -13,6 +13,7 @@ class BasicButton : public BaseButton {
 public:
 	BasicButton(){}
 
+	// Coordinate-based initialization and setPosition use the upper-left corner.
 	BasicButton( float x, float y, float width, float height ) {
 		initButtonShape( x, y, width, height);
 	}

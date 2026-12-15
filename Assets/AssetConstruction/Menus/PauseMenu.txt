@@ -1,0 +1,46 @@
+{
+  "formatVersion": 1,
+  "id": "pauseMenu",
+  "type": "BasicMenu",
+  "properties": {
+	"texture": {
+	  "registrySection": "textures",
+	  "name": "pauseMenu"
+	},
+	"partitionX": [0.21, 0.79],
+	"partitionY": [0.18, 0.75],
+	"position": {
+	  "relativeTo": "window",
+	  "anchor": [0.5, 0.5]
+	},
+	"initiallyOpen": false
+  },
+  "children": [
+	{
+	  "id": "exitButton",
+	  "type": "BasicButton",
+	  "properties": {
+		"position": {
+		  "relativeTo": "parent.centerSprite",
+		  "anchor": [0.0, 0.125],
+		  "selfAnchor": [0.0, 0.0]
+		},
+		"size": {
+		  "relativeTo": "parent.centerSprite",
+		  "scale": [1.0, 0.25]
+		},
+		"text": " Exit ",
+		"font": {
+		  "registrySection": "fonts",
+		  "name": "default"
+		},
+		"textSize": 20,
+		"textColor": [0, 0, 0, 255],
+		"showButtonShape": false
+	  },
+	  "actions": {
+		"pressed": "closeWindow"
+	  }
+	}
+  ]
+}

@@ -492,33 +492,95 @@ int main(int argc, char* argv[]) {
 	runTest("Resize PolygonButton Test", resizePolygonButtonTest);
 
 	// BasicMenu
+	runTest("BasicMenu Texture Creation Test", basicMenuTextureCreationTest);
 	runTest("Get Center from BasicMenu Test", getBasicMenuCenterTest);
 	runTest("BasicMenu Button Press Test", basicMenuButtonPressTest);
-	runTest("BasicMenu Resize Limit Test", basicMenuResizeLimitTest);
+	runTest("BasicMenu Button Placement Test", basicMenuButtonPlacementTest);
+	runTest("BasicMenu Drag Edge Inward Test", basicMenuDragEdgeInwardTest);
+	runTest("BasicMenu Drag To Minimum Size Test", basicMenuDragToMinimumSizeTest);
+	runTest("BasicMenu Drag Below Minimum Keeps Edge Test", basicMenuDragBelowMinimumKeepsEdgeTest);
+	runTest("BasicMenu Drag To Zero Size Test", basicMenuDragToZeroSizeTest);
+	runTest("BasicMenu Drag Below Zero Keeps Edge Test", basicMenuDragBelowZeroKeepsEdgeTest);
+	runTest("BasicMenu Drag Outward From Zero Size Test", basicMenuDragOutwardFromZeroSizeTest);
+	runTest("BasicMenu Drag Keeps Button Offset Test", basicMenuDragKeepsButtonOffsetTest);
+	runTest("BasicMenu Drag To Zero Size Keeps Scale Non Negative Test", basicMenuDragToZeroSizeKeepsScaleNonNegativeTest);
 
 	// Texture manager
 	runTest("Texture manager initial state Test", textureManagerInitialStateTest);
 	runTest("Texture manager load Test", textureManagerLoadTest);
+	runTest("Texture manager contains Test", textureManagerContainsTest);
 	runTest("Texture manager names Test", textureManagerNamesTest);
 	runTest("Texture manager lookup Test", textureManagerLookupTest);
 	runTest("Texture manager remove Test", textureManagerRemoveTest);
+	runTest("Texture manager remove keeps other Test", textureManagerRemoveKeepsOtherTest);
 	runTest("Texture manager clear Test", textureManagerClearTest);
-	runTest("Texture manager empty errors Test", textureManagerEmptyErrorsTest);
-	runTest("Texture manager populated errors Test", textureManagerPopulatedErrorsTest);
+	runTest("Texture manager get missing on empty manager Test", textureManagerGetMissingOnEmptyManagerTest);
+	runTest("Texture manager remove missing on empty manager Test", textureManagerRemoveMissingOnEmptyManagerTest);
+	runTest("Texture manager failed load keeps manager empty Test", textureManagerFailedLoadKeepsManagerEmptyTest);
+	runTest("Texture manager duplicate load Test", textureManagerDuplicateLoadTest);
+	runTest("Texture manager duplicate load keeps original Test", textureManagerDuplicateLoadKeepsOriginalTest);
+	runTest("Texture manager get missing Test", textureManagerGetMissingTest);
+	runTest("Texture manager remove missing Test", textureManagerRemoveMissingTest);
 
 	// Font manager
 	runTest("Font manager initial state Test", fontManagerInitialStateTest);
 	runTest("Font manager load Test", fontManagerLoadTest);
+	runTest("Font manager contains Test", fontManagerContainsTest);
 	runTest("Font manager names Test", fontManagerNamesTest);
 	runTest("Font manager reference Test", fontManagerReferenceTest);
 	runTest("Font manager remove Test", fontManagerRemoveTest);
+	runTest("Font manager remove keeps other Test", fontManagerRemoveKeepsOtherTest);
 	runTest("Font manager clear Test", fontManagerClearTest);
-	runTest("Font manager empty errors Test", fontManagerEmptyErrorsTest);
-	runTest("Font manager populated errors Test", fontManagerPopulatedErrorsTest);
+	runTest("Font manager get missing on empty manager Test", fontManagerGetMissingOnEmptyManagerTest);
+	runTest("Font manager remove missing on empty manager Test", fontManagerRemoveMissingOnEmptyManagerTest);
+	runTest("Font manager empty name Test", fontManagerEmptyNameTest);
+	runTest("Font manager failed load keeps manager empty Test", fontManagerFailedLoadKeepsManagerEmptyTest);
+	runTest("Font manager duplicate load Test", fontManagerDuplicateLoadTest);
+	runTest("Font manager duplicate load with missing file Test", fontManagerDuplicateLoadWithMissingFileTest);
+	runTest("Font manager duplicate load keeps original Test", fontManagerDuplicateLoadKeepsOriginalTest);
+	runTest("Font manager get missing Test", fontManagerGetMissingTest);
+	runTest("Font manager const get missing Test", fontManagerConstGetMissingTest);
+	runTest("Font manager remove missing Test", fontManagerRemoveMissingTest);
 
 	// Asset registry
-	runTest("Asset registry load Test", assetRegistryLoadTest);
-	runTest("Asset registry errors Test", assetRegistryErrorsTest);
+	runTest("Asset registry default texture load Test", assetRegistryDefaultTextureLoadTest);
+	runTest("Asset registry default font load Test", assetRegistryDefaultFontLoadTest);
+	runTest("Asset manager default registry Test", assetManagerDefaultRegistryTest);
+	runTest("Asset registry shared name texture Test", assetRegistrySharedNameTextureTest);
+	runTest("Asset registry shared name font Test", assetRegistrySharedNameFontTest);
+	runTest("Asset registry shared name sound Test", assetRegistrySharedNameSoundTest);
+	runTest("Asset manager load all asset types Test", assetManagerLoadAllAssetTypesTest);
+	runTest("Asset manager independent managers Test", assetManagerIndependentManagersTest);
+	runTest("Asset manager const texture manager Test", assetManagerConstTextureManagerTest);
+	runTest("Asset manager button callback Test", assetManagerButtonCallbackTest);
+	runTest("Asset manager load font twice Test", assetManagerLoadFontTwiceTest);
+	runTest("Asset manager load missing texture Test", assetManagerLoadMissingTextureTest);
+	runTest("Asset manager clear Test", assetManagerClearTest);
+	runTest("Asset manager remove font Test", assetManagerRemoveFontTest);
+	runTest("Asset registry button minimal text Test", assetRegistryButtonMinimalTextTest);
+	runTest("Asset registry button defaults Test", assetRegistryButtonDefaultsTest);
+	runTest("Asset registry button definition Test", assetRegistryButtonDefinitionTest);
+	runTest("Asset registry button create Test", assetRegistryButtonCreateTest);
+	runTest("Asset registry button callback Test", assetRegistryButtonCallbackTest);
+	runTest("Asset registry sound buffer address Test", assetRegistrySoundBufferAddressTest);
+	runTest("Asset registry sound duplicate load Test", assetRegistrySoundDuplicateLoadTest);
+	runTest("Asset registry sound clear Test", assetRegistrySoundClearTest);
+	runTest("Asset manager empty registry path Test", assetManagerEmptyRegistryPathTest);
+	runTest("Asset registry texture wrong section Test", assetRegistryTextureWrongSectionTest);
+	runTest("Asset registry texture missing file Test", assetRegistryTextureMissingFileTest);
+	runTest("Asset registry failed texture load keeps manager empty Test", assetRegistryFailedTextureLoadKeepsManagerEmptyTest);
+	runTest("Asset registry sound missing name Test", assetRegistrySoundMissingNameTest);
+	runTest("Asset registry sound missing file Test", assetRegistrySoundMissingFileTest);
+	runTest("Asset registry sound get missing Test", assetRegistrySoundGetMissingTest);
+	runTest("Asset registry sound remove missing Test", assetRegistrySoundRemoveMissingTest);
+	runTest("Asset registry failed sound load keeps manager empty Test", assetRegistryFailedSoundLoadKeepsManagerEmptyTest);
+	runTest("Asset registry button missing font Test", assetRegistryButtonMissingFontTest);
+	runTest("Asset registry button bad color Test", assetRegistryButtonBadColorTest);
+	runTest("Asset registry failed button load keeps manager empty Test", assetRegistryFailedButtonLoadKeepsManagerEmptyTest);
+	runTest("Asset registry font duplicate load Test", assetRegistryFontDuplicateLoadTest);
+	runTest("Asset registry missing registry file Test", assetRegistryMissingRegistryFileTest);
+	runTest("Asset registry invalid syntax Test", assetRegistryInvalidSyntaxTest);
+	runTest("Asset registry invalid button field Test", assetRegistryInvalidButtonFieldTest);
 
 	// Number of failed tests
 	if (failedTests > 0) {

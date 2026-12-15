@@ -11,13 +11,13 @@ void BasicButton::initButtonByText(float x, float y, std::string text) {
 	float textHeight = this->getText().getGlobalBounds().getSize().y;
 
 	this->basicButtonShape.setSize(sf::Vector2f(textLength, textHeight));
-	this->basicButtonShape.setPosition(x-textLength/2,y-textHeight/2);
+	this->basicButtonShape.setPosition(x, y);
 
-	this->setTextPosition(sf::Vector2f(x - textLength / 2, y - textHeight / 2));
+	this->setTextPosition(sf::Vector2f(x, y));
 
 }
 void BasicButton::initButtonShape(float x, float y, float width, float height) {
-	this->basicButtonShape.setPosition(x-width/2, y-height/2);
+	this->basicButtonShape.setPosition(x, y);
 	this->basicButtonShape.setSize(sf::Vector2f(width, height));
 }
 
@@ -54,8 +54,8 @@ void BasicButton::setButtonHeight(float height) {
 }
 
 void BasicButton::setPosition(sf::Vector2f position) {
-	this->basicButtonShape.setPosition(position.x - this->basicButtonShape.getSize().x/2, position.y - this->basicButtonShape.getSize().y / 2);
-	
+	this->basicButtonShape.setPosition(position);
+
 	float posX = this->basicButtonShape.getPosition().x + this->getSize().x / 2 -  this->getText().getGlobalBounds().getSize().x/2;
 	float posY = this->basicButtonShape.getPosition().y + this->getSize().y / 2 - this->getText().getGlobalBounds().getSize().y ;
 	(this->getText()).setPosition(posX, posY);

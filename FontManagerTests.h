@@ -2,9 +2,19 @@
 
 void fontManagerInitialStateTest();
 void fontManagerLoadTest();
+void fontManagerContainsTest();
 void fontManagerNamesTest();
 void fontManagerReferenceTest();
 void fontManagerRemoveTest();
+void fontManagerRemoveKeepsOtherTest();
 void fontManagerClearTest();
-void fontManagerEmptyErrorsTest();
-void fontManagerPopulatedErrorsTest();
+void fontManagerGetMissingOnEmptyManagerTest();
+void fontManagerRemoveMissingOnEmptyManagerTest();
+void fontManagerEmptyNameTest();
+void fontManagerFailedLoadKeepsManagerEmptyTest();
+void fontManagerDuplicateLoadTest();
+void fontManagerDuplicateLoadWithMissingFileTest();
+void fontManagerDuplicateLoadKeepsOriginalTest();
+void fontManagerGetMissingTest();
+void fontManagerConstGetMissingTest();
+void fontManagerRemoveMissingTest();

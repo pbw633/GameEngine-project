@@ -280,7 +280,7 @@ sfml-window-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
     <ClInclude Include="UIComponent.h" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="AGENTS.md" />
+    <None Include=".github\skills\userdefinedinstructions\SKILL.md" />
     <None Include="CODE_REVIEW_SUGGESTIONS.md" />
     <None Include="run-tests.cmd" />
   </ItemGroup>
