@@ -1,5 +1,6 @@
 #include "AssetRegistryTests.h"
 #include "AssetManager.h"
+#include "BasicMenu.h"
 #include "ButtonManager.h"
 #include "FontManager.h"
 #include "SoundManager.h"
@@ -840,6 +841,162 @@ void assetRegistryInvalidButtonFieldTest() {
 	for (size_t i = 0; i < invalidButtonFieldCases.size(); i++) {
 		if (returnedExceptions[i] != expectedException) {
 			throw std::runtime_error(std::string("Invalid button field should throw: ") + invalidButtonFieldCases[i].description);
+		}
+	}
+}
+
+void assetManagerCreateObjectWithoutContextTest() {
+	// Setup
+	TemporaryFile definition;
+	TemporaryFile registry;
+	writeRegistry(definition.path, "{\"formatVersion\":1,\"type\":\"TestNumber\"}");
+	writeRegistry(registry.path, "[objects]\nnumber=" + definition.path + "\n");
+	AssetManager assets(registry.path);
+	assets.getObjectFactory().registerType<int>("TestNumber", [](const std::string&, const ObjectFactory::Context&) {
+		return std::make_unique<int>(42);
+	});
+	const int expected = 42;
+
+	// Act
+	auto actual = assets.createObject<int>("number");
+
+	// Assert
+	if (*actual != expected) {
+		throw std::runtime_error("Object creation without context failed");
+	}
+}
+
+void assetManagerCreateObjectPartialContextTest() {
+	// Setup
+	TemporaryFile definition;
+	TemporaryFile registry;
+	writeRegistry(definition.path, "{\"formatVersion\":1,\"type\":\"TestAction\"}");
+	writeRegistry(registry.path, "[objects]\nitem=" + definition.path + "\n");
+	AssetManager assets(registry.path);
+	assets.getObjectFactory().registerType<int>("TestAction", [](const std::string&, const ObjectFactory::Context& context) {
+		context.actions.at("created")();
+		return std::make_unique<int>(1);
+	});
+	ObjectFactory::Context context;
+	bool invoked = false;
+	context.actions["created"] = [&invoked]() { invoked = true; };
+	const bool expected = true;
+
+	// Act
+	auto actual = assets.createObject<int>("item", context);
+
+	// Assert
+	if (invoked != expected || *actual != 1) {
+		throw std::runtime_error("Object creation with partial context failed");
+	}
+}
+
+void assetManagerCreatePauseMenuTest() {
+	// Setup
+	BasicMenu expected;
+	expected.initTexture("Textures/Menu/pauseMenu.png");
+	expected.initPartition({ 0.21f, 0.79f }, { 0.18f, 0.75f });
+	expected.initSprites();
+	expected.initSpriteOffsets();
+	expected.setMenuPosition({ 950.f, 500.f });
+	expected.initButtons();
+	ObjectFactory::Context context;
+	context.windowSize = { 1900, 1000 };
+	context.actions["closeWindow"] = []() {};
+
+	// Act
+	std::unique_ptr<BasicMenu> actual;
+	{
+		AssetManager assets;
+		actual = assets.createObject<BasicMenu>("PauseMenu", context);
+	}
+
+	// Assert
+	if (actual->getToggleState() || actual->getButtons().size() != 1 ||
+		actual->getCenterSprite().getGlobalBounds() != expected.getCenterSprite().getGlobalBounds() ||
+		actual->getButtons()[0]->getSize() != expected.getButtons()[0]->getSize() ||
+		actual->getButtons()[0]->getTextPosition() != expected.getButtons()[0]->getTextPosition() ||
+		actual->getButtons()[0]->getText().getString() != expected.getButtons()[0]->getText().getString() ||
+		actual->getCenterSprite().getTexture() != &actual->getTexture()) {
+		throw std::runtime_error("Created pause menu differs from the original menu");
+	}
+}
+
+void assetManagerCreatePauseMenuMissingWindowTest() {
+	// Setup
+	AssetManager assets;
+	ObjectFactory::Context context;
+	context.actions["closeWindow"] = []() {};
+	const bool expected = true;
+
+	// Act
+	const bool actual = TestExceptions::throwsException<std::runtime_error>([&]() {
+		assets.createObject<BasicMenu>("PauseMenu", context);
+	});
+
+	// Assert
+	if (actual != expected) {
+		throw std::runtime_error("Pause menu accepted a missing window size");
+	}
+}
+
+void assetManagerCreatePauseMenuActionTest() {
+	// Setup
+	AssetManager assets;
+	ObjectFactory::Context context;
+	context.windowSize = { 1900, 1000 };
+	bool invoked = false;
+	context.actions["closeWindow"] = [&invoked]() { invoked = true; };
+	auto menu = assets.createObject<BasicMenu>("PauseMenu", context);
+	menu->setToggleMenuStatus(true);
+	const sf::FloatRect bounds = menu->getCenterSprite().getGlobalBounds();
+	const sf::Vector2i point(static_cast<int>(bounds.left + 5), static_cast<int>(bounds.top + 20));
+	context.actions.clear();
+
+	// Act
+	const bool pressed = menu->handleButtonsPressed(point);
+
+	// Assert
+	if (!pressed || !invoked) {
+		throw std::runtime_error("Created pause menu did not invoke the supplied action");
+	}
+}
+
+void assetManagerCreateObjectErrorsTest() {
+	// Setup
+	TemporaryFile definition;
+	TemporaryFile registry;
+	writeRegistry(registry.path, "[objects]\nitem=" + definition.path + "\n");
+	AssetManager assets(registry.path);
+	ObjectFactory::Context context;
+	context.windowSize = { 1900, 1000 };
+	const std::vector<std::string> invalidDefinitions = {
+		"{", "{\"formatVersion\":1.5,\"type\":\"BasicMenu\"}",
+		"{\"formatVersion\":4294967297,\"type\":\"BasicMenu\"}",
+		"{\"formatVersion\":2,\"type\":\"BasicMenu\"}",
+		"{\"formatVersion\":1,\"type\":\"Unknown\"}",
+		"{\"formatVersion\":1,\"type\":\"BasicMenu\",\"unknown\":true}"
+	};
+
+	// Act
+	std::vector<bool> errors;
+	errors.push_back(TestExceptions::throwsException<std::invalid_argument>([&]() { assets.createObject<BasicMenu>("missing", context); }));
+	for (const std::string& content : invalidDefinitions) {
+		writeRegistry(definition.path, content);
+		errors.push_back(TestExceptions::throwsException<std::exception>([&]() { assets.createObject<BasicMenu>("item", context); }));
+	}
+	AssetManager defaults;
+	errors.push_back(TestExceptions::throwsException<std::invalid_argument>([&]() { defaults.createObject<BasicButton>("PauseMenu", context); }));
+	errors.push_back(TestExceptions::throwsException<std::runtime_error>([&]() { defaults.createObject<BasicMenu>("PauseMenu", context); }));
+	writeRegistry(registry.path, "[objects]\nitem=" + definition.path + ".missing\n");
+	errors.push_back(TestExceptions::throwsException<std::runtime_error>([&]() { assets.createObject<BasicMenu>("item", context); }));
+	writeRegistry(registry.path, "[objects]\nitem=Assets/AssetConstruction/Menus/PauseMenu.txt\n[textures]\nother=unused\n");
+	errors.push_back(TestExceptions::throwsException<std::invalid_argument>([&]() { assets.createObject<BasicMenu>("item", context); }));
+
+	// Assert
+	for (bool error : errors) {
+		if (!error) {
+			throw std::runtime_error("Invalid object definition or request was accepted");
 		}
 	}
 }

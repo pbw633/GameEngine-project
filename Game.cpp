@@ -1,5 +1,6 @@
 #include "Game.h"
 #include "Tile.h"
+#include "AssetManager.h"
 #include "commonFunctions.h"
 /*
 Notes to self:
@@ -72,17 +73,13 @@ void Game::initOrganism(int rowPos, int colPos, Organism& organism) {
 	organism.initVariables();
 }
 
+// Creates the pause menu using window information and actions owned by Game.
 void Game::initPauseMenu() {
-	//this->pauseMenu.initSubSpritePartitions(sf::Vector2f(0.2,0.8), sf::Vector2f(0.2, 0.8));
-	this->pauseMenu.initTexture("Textures/Menu/pauseMenu.png");
-	this->pauseMenu.initPartition(sf::Vector2f(0.21, 0.79), sf::Vector2f(0.18, 0.75));
-	this->pauseMenu.initSprites();
-	this->pauseMenu.initSpriteOffsets();
-	//this->pauseMenu.initBasicMenuByTexture("Textures/Menu/pauseMenu.png");
-	this->pauseMenu.setMenuPosition(sf::Vector2f(this->window->getSize().x / 2.f - this->pauseMenu.getSpriteWidth() / 2.f, this->window->getSize().y / 2.f - this->pauseMenu.getSpriteHeight() / 2.f));
-	
-	this->pauseMenu.initButtons();
-	this->pauseMenu.getButtons()[0]->setButtonMethod([this]() {this->window->close();});
+	AssetManager assets;
+	ObjectFactory::Context context;
+	context.windowSize = this->window->getSize();
+	context.actions["closeWindow"] = [this]() { this->window->close(); };
+	this->pauseMenu = assets.createObject<BasicMenu>("PauseMenu", context);
 }
 
 
@@ -293,9 +290,9 @@ void Game::leftMouseClickExecution() {
 	// complete List of what to execute when right mouse buttom is pressed:
 	//	-Detction of mouse press in a tile
 	*/
-	if (this->pauseMenu.getToggleState()) {
-		this->pauseMenu.handleButtonsPressed(this->mousePosWindow);
-		this->pauseMenu.setDraggedStatus(false);
+	if (this->pauseMenu->getToggleState()) {
+		this->pauseMenu->handleButtonsPressed(this->mousePosWindow);
+		this->pauseMenu->setDraggedStatus(false);
 		return;
 	}
 
@@ -321,8 +318,8 @@ void Game::rightMouseClickExecution() {
 }
 
 void Game::updatePauseMenu() {
-	this->pauseMenu.handleByDrag(mousePosWindow);
-	this->pauseMenu.isHovered(mousePosWindow);
+	this->pauseMenu->handleByDrag(mousePosWindow);
+	this->pauseMenu->isHovered(mousePosWindow);
 }
 
 // -------------- updating events -------------------
@@ -363,12 +360,12 @@ void Game::pollEvents() {
 		case sf::Event::KeyReleased:
 			if (this->ev.key.code == sf::Keyboard::Tab) {
 				std::cout << "Tab key released" << "\n";
-				this->pauseMenu.toggleMenuStatus();
+				this->pauseMenu->toggleMenuStatus();
 			}
 			else if (this->ev.key.code == sf::Keyboard::LShift) {
 				std::cout << "LShift key released" << "\n";
-				if (this->pauseMenu.getToggleState() && this->pauseMenu.containsPoint(mousePosWindow)) {
-					this->pauseMenu.toggleMenuDecomposition();
+				if (this->pauseMenu->getToggleState() && this->pauseMenu->containsPoint(mousePosWindow)) {
+					this->pauseMenu->toggleMenuDecomposition();
 				}
 			} else if (this->ev.key.code == sf::Keyboard::F1) {
 				std::cout << "F1 key released" << "\n";
@@ -377,9 +374,9 @@ void Game::pollEvents() {
 			break;
 		case sf::Event::MouseButtonPressed:
 			if (this->ev.mouseButton.button == sf::Mouse::Left) {
-				//this->pauseMenu.expandUpToPoint(mousePosWindow);
+				//this->pauseMenu->expandUpToPoint(mousePosWindow);
 				std::cout << "Left-buttonPress" << "\n";
-				this->pauseMenu.toggleDraggingIfPointContained(mousePosWindow);
+				this->pauseMenu->toggleDraggingIfPointContained(mousePosWindow);
 			}
 			else if (this->ev.mouseButton.button == sf::Mouse::Right) {
 				std::cout << "Right-buttonPress" << "\n";
@@ -445,8 +442,8 @@ void Game::render() {
 
 	this->window->draw(grid.getGridTriangles());
 	this->window->draw(grid.getGridLines());
-	
-	this->pauseMenu.drawMenu(*this->window);
+
+	this->pauseMenu->drawMenu(*this->window);
 
 	this->renderPlayer();
 	this->renderFrameRate();

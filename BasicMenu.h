@@ -12,6 +12,8 @@ class BasicMenu : public BaseMenu, public NineSliceComponent
 {
 public:
 	BasicMenu() {};
+	BasicMenu(const BasicMenu&) = delete;
+	BasicMenu& operator=(const BasicMenu&) = delete;
 
 	//~BasicMenu();
 

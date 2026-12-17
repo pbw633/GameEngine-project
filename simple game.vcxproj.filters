@@ -330,6 +330,9 @@
     <ClCompile Include="AssetRegistryTests.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="ObjectFactory.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Organism.h">
@@ -422,10 +425,15 @@
     <ClInclude Include="TestSfmlErrors.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="ObjectFactory.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="CODE_REVIEW_SUGGESTIONS.md" />
     <None Include="run-tests.cmd" />
+    <None Include=".github\skills\userdefinedinstructions\SKILL.md" />
+    <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="Assets\Registry\AssetRegistry.txt" />

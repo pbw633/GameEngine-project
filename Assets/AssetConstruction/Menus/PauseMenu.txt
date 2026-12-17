@@ -22,12 +22,12 @@
 	  "properties": {
 		"position": {
 		  "relativeTo": "parent.centerSprite",
-		  "anchor": [0.0, 0.125],
+		  "anchor": [0.0, 0.1232394366197183],
 		  "selfAnchor": [0.0, 0.0]
 		},
 		"size": {
 		  "relativeTo": "parent.centerSprite",
-		  "scale": [1.0, 0.25]
+		  "scale": [1.0, 0.2464788732394366]
 		},
 		"text": " Exit ",
 		"font": {

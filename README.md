@@ -2,6 +2,32 @@
 This project contains the building blocks for a selfmade game engine for an originale fallout game. 
 This project was designed in microsot visual studio 2017 and might be upgraded later
 
+## Build dependency
+
+Restore the JSON dependency before building, from the project directory:
+
+```powershell
+nuget restore packages.config -PackagesDirectory packages
+```
+
+## Object creation
+
+`[objects]` maps an object name to a JSON definition file. `PauseMenu` is defined in `Assets/AssetConstruction/Menus/PauseMenu.txt`. Construct it with caller-owned window information and actions:
+
+```cpp
+AssetManager assets;
+ObjectFactory::Context context;
+context.windowSize = window.getSize();
+context.actions["closeWindow"] = [&window]() { window.close(); };
+auto menu = assets.createObject<BasicMenu>("PauseMenu", context);
+```
+
+Only supply the context values required by the object's registered constructor. Objects that need no context can use `assets.createObject<T>(name)`. A `BasicMenu` currently requires a nonzero window size and the actions named by its buttons; unrelated values are not required.
+
+The returned menu owns its texture and buttons, so it can outlive this asset manager. Callbacks are copied and any objects they capture must outlive their use. `BasicMenu` definitions support a window-relative anchor, texture partitions and `BasicButton` children positioned and sized relative to the center slice. These anchors describe initial layout only; the existing menu resize behavior does not preserve arbitrary declarative anchors. The pause menu's fractional button dimensions match its previous integer-pixel layout for the current texture.
+
+To support another C++ type, register a constructor with `assets.getObjectFactory().registerType<T>(typeName, constructor)`. It receives the definition path and context and returns `std::unique_ptr<T>`. The definition must contain integer `formatVersion: 1` and a matching `type`. Missing names or actions, invalid definitions, unsupported types and requested-type mismatches are reported as exceptions.
+
 ## Asset registry
 
 The registry is `Assets/Registry/AssetRegistry.txt`. Paths are relative to the process working directory, normally the project directory. Register named file paths in the `[textures]`, `[fonts]`, and `[sounds]` sections using `name = path`. Blank lines and lines beginning with `#` are ignored; whitespace around names and values is trimmed. Names and values must be nonempty; `=` is allowed within values. Section and entry names are case-sensitive and must be unique within their scope.

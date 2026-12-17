@@ -233,6 +233,7 @@ sfml-window-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
     <ClCompile Include="Heap.cpp" />
     <ClCompile Include="MapCSVExporter.cpp" />
     <ClCompile Include="NineSliceComponent.cpp" />
+    <ClCompile Include="ObjectFactory.cpp" />
     <ClCompile Include="Organism.cpp" />
     <ClCompile Include="PolygonButton.cpp" />
     <ClCompile Include="PolygonButtonTests.cpp" />
@@ -265,6 +266,7 @@ sfml-window-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
     <ClInclude Include="GameModes.h" />
     <ClInclude Include="Grid.h" />
     <ClInclude Include="NineSliceComponent.h" />
+    <ClInclude Include="ObjectFactory.h" />
     <ClInclude Include="PolygonButton.h" />
     <ClInclude Include="PolygonButtonTests.h" />
     <ClInclude Include="Heap.h" />
@@ -282,6 +284,7 @@ sfml-window-d.lib;%(AdditionalDependencies)</AdditionalDependencies>
   <ItemGroup>
     <None Include=".github\skills\userdefinedinstructions\SKILL.md" />
     <None Include="CODE_REVIEW_SUGGESTIONS.md" />
+    <None Include="packages.config" />
     <None Include="run-tests.cmd" />
   </ItemGroup>
   <ItemGroup>

@@ -7,6 +7,15 @@
 
 
 void basicMenuTextureCreationTest();
+void objectFactoryCreatesMenuTest();
+void objectFactoryDefinitionPathTest();
+void objectFactoryActionTest();
+void objectFactoryTypeMismatchTest();
+void objectFactoryDuplicateTypeTest();
+void objectFactoryEmptyConstructorTest();
+void objectFactoryUnknownTypeTest();
+void objectFactoryNullObjectTest();
+void basicMenuUniquePointerTransferTest();
 void getBasicMenuCenterTest();
 void basicMenuButtonPressTest();
 void basicMenuButtonPlacementTest();

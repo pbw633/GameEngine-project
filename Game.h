@@ -14,6 +14,7 @@
 
 #include <vector>
 #include <string>
+#include <memory>
 #include <SFML/Graphics.hpp>
 #include <SFML/System.hpp>
 #include <SFML/Window.hpp>
@@ -56,7 +57,7 @@ private:
 	Organism playerObject;
 
 	// Menus
-	BasicMenu pauseMenu;
+	std::unique_ptr<BasicMenu> pauseMenu;
 
 	//--------------------- Initialization --------------------
 	void initVariables();

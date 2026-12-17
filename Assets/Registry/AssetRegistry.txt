@@ -6,3 +6,6 @@ pauseMenu=Textures/Menu/pauseMenu.png
 default=Fonts/alagard.ttf
 
 [sounds]
+
+[objects]
+PauseMenu=Assets/AssetConstruction/Menus/PauseMenu.txt

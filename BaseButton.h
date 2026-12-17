@@ -15,6 +15,8 @@
 class BaseButton : public UIComponent 
 {
 public:
+	virtual ~BaseButton() = default;
+
 	//------------------ Initialization ------------------
 	void initFont(std::string fontLocation);
 	void initText(std::string buttonText);

@@ -493,6 +493,15 @@ int main(int argc, char* argv[]) {
 
 	// BasicMenu
 	runTest("BasicMenu Texture Creation Test", basicMenuTextureCreationTest);
+	runTest("Object Factory Creates Menu Test", objectFactoryCreatesMenuTest);
+	runTest("Object Factory Definition Path Test", objectFactoryDefinitionPathTest);
+	runTest("Object Factory Action Test", objectFactoryActionTest);
+	runTest("Object Factory Type Mismatch Test", objectFactoryTypeMismatchTest);
+	runTest("Object Factory Duplicate Type Test", objectFactoryDuplicateTypeTest);
+	runTest("Object Factory Empty Constructor Test", objectFactoryEmptyConstructorTest);
+	runTest("Object Factory Unknown Type Test", objectFactoryUnknownTypeTest);
+	runTest("Object Factory Null Object Test", objectFactoryNullObjectTest);
+	runTest("BasicMenu Unique Pointer Transfer Test", basicMenuUniquePointerTransferTest);
 	runTest("Get Center from BasicMenu Test", getBasicMenuCenterTest);
 	runTest("BasicMenu Button Press Test", basicMenuButtonPressTest);
 	runTest("BasicMenu Button Placement Test", basicMenuButtonPlacementTest);
@@ -581,6 +590,12 @@ int main(int argc, char* argv[]) {
 	runTest("Asset registry missing registry file Test", assetRegistryMissingRegistryFileTest);
 	runTest("Asset registry invalid syntax Test", assetRegistryInvalidSyntaxTest);
 	runTest("Asset registry invalid button field Test", assetRegistryInvalidButtonFieldTest);
+	runTest("Asset manager create object without context Test", assetManagerCreateObjectWithoutContextTest);
+	runTest("Asset manager create object partial context Test", assetManagerCreateObjectPartialContextTest);
+	runTest("Asset manager create pause menu Test", assetManagerCreatePauseMenuTest);
+	runTest("Asset manager create pause menu missing window Test", assetManagerCreatePauseMenuMissingWindowTest);
+	runTest("Asset manager create pause menu action Test", assetManagerCreatePauseMenuActionTest);
+	runTest("Asset manager create object errors Test", assetManagerCreateObjectErrorsTest);
 
 	// Number of failed tests
 	if (failedTests > 0) {

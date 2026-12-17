@@ -526,3 +526,12 @@ Add tests for: unreachable target (B1), path avoiding walls (listed in the `Test
 6. **Design work when the game grows:** A5 (delta time) → A10 (`sf::View`) → A4/A3 (pathfinder + data/render split) → A7/A8 (UI/NineSlice) → A6 (state machine / split `Game`).
 
 *Tip: do the steps one at a time and commit after each (the working tree already has uncommitted changes in `BaseButton`, `BasicButton`, `BasicMenu`, `Game` and the new Manager files – commit or stash them first so you can always diff your clean-up).*
+
+## 11. Creating objects with the asset manager
+
+1. Change the future `AssetManager::createObject` to construct menus in `std::unique_ptr` at their final address because their sprites refer to their own texture. `Game::pauseMenu` now uses unique ownership.
+2. Change registry object definitions to include an object type and construction data at the registry because the factory must select the correct constructor.
+3. Change object creation to check the requested type against the registry type at the future factory because mismatches must report an error.
+4. Change texture ownership to shared managed resources when needed at the texture manager because sprites must not outlive their textures.
+
+`BasicMenu` copying is disabled. Returning it by value would still require safe move support; unique ownership avoids moving the menu.

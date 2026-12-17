@@ -1,4 +1,6 @@
 #include "BasicMenuTests.h"
+#include "ObjectFactory.h"
+#include "TestSfmlErrors.h"
 
 namespace {
 	void createMenuTexture(BasicMenu& menu) {
@@ -28,6 +30,187 @@ void basicMenuTextureCreationTest() {
 	// Assert
 	if (actualSize != expectedSize) {
 		throw std::runtime_error("BasicMenuTest: Texture has unexpected dimensions");
+	}
+}
+
+void objectFactoryCreatesMenuTest() {
+	// Setup
+	ObjectFactory factory;
+	ObjectFactory::Context context;
+	context.windowSize = sf::Vector2u(800, 600);
+	const sf::Vector2f expectedCenter(400.f, 300.f);
+	factory.registerType<BasicMenu>("BasicMenu", [](const std::string&, const ObjectFactory::Context& context) {
+		auto menu = std::make_unique<BasicMenu>();
+		menu->initBasicMenuByRectangleShape(sf::Vector2f(context.windowSize.x / 2.f, context.windowSize.y / 2.f), 100.f, 100.f);
+		return menu;
+	});
+
+	// Act
+	auto menu = factory.createObject<BasicMenu>("BasicMenu", "menu.txt", context);
+	const sf::Vector2f actualCenter = menu->getCenter();
+
+	// Assert
+	if (actualCenter != expectedCenter) {
+		throw std::runtime_error("ObjectFactory: Menu did not use the supplied window size");
+	}
+}
+
+void objectFactoryDefinitionPathTest() {
+	// Setup
+	ObjectFactory factory;
+	ObjectFactory::Context context;
+	const std::string expectedPath = "menu.txt";
+	std::string actualPath;
+	factory.registerType<BasicMenu>("BasicMenu", [&actualPath](const std::string& path, const ObjectFactory::Context&) {
+		actualPath = path;
+		return std::make_unique<BasicMenu>();
+	});
+
+	// Act
+	auto menu = factory.createObject<BasicMenu>("BasicMenu", expectedPath, context);
+
+	// Assert
+	if (actualPath != expectedPath) {
+		throw std::runtime_error("ObjectFactory: Constructor received the wrong definition path");
+	}
+}
+
+void objectFactoryActionTest() {
+	// Setup
+	ObjectFactory factory;
+	ObjectFactory::Context context;
+	bool actionCalled = false;
+	context.actions.emplace("closeWindow", [&actionCalled]() { actionCalled = true; });
+	factory.registerType<BasicMenu>("BasicMenu", [](const std::string&, const ObjectFactory::Context& context) {
+		auto menu = std::make_unique<BasicMenu>();
+		auto button = std::make_unique<BasicButton>(0.f, 0.f, 10.f, 10.f);
+		button->setButtonMethod(context.actions.at("closeWindow"));
+		menu->addButton(std::move(button));
+		return menu;
+	});
+	auto menu = factory.createObject<BasicMenu>("BasicMenu", "menu.txt", context);
+	const bool expectedCalled = true;
+
+	// Act
+	menu->getButtons()[0]->executeButtonMethod();
+	const bool actualCalled = actionCalled;
+
+	// Assert
+	if (actualCalled != expectedCalled) {
+		throw std::runtime_error("ObjectFactory: Button did not call the supplied action");
+	}
+}
+
+void objectFactoryTypeMismatchTest() {
+	// Setup
+	ObjectFactory factory;
+	ObjectFactory::Context context;
+	factory.registerType<BasicMenu>("BasicMenu", [](const std::string&, const ObjectFactory::Context&) {
+		return std::make_unique<BasicMenu>();
+	});
+	const bool expectedException = true;
+
+	// Act
+	const bool actualException = TestExceptions::throwsException<std::invalid_argument>([&]() {
+		factory.createObject<BasicButton>("BasicMenu", "menu.txt", context);
+	});
+
+	// Assert
+	if (actualException != expectedException) {
+		throw std::runtime_error("ObjectFactory: Mismatched object type should throw");
+	}
+}
+
+void objectFactoryDuplicateTypeTest() {
+	// Setup
+	ObjectFactory factory;
+	factory.registerType<BasicMenu>("BasicMenu", [](const std::string&, const ObjectFactory::Context&) {
+		return std::make_unique<BasicMenu>();
+	});
+	const bool expectedException = true;
+
+	// Act
+	const bool actualException = TestExceptions::throwsException<std::invalid_argument>([&]() {
+		factory.registerType<BasicMenu>("BasicMenu", [](const std::string&, const ObjectFactory::Context&) {
+			return std::make_unique<BasicMenu>();
+		});
+	});
+
+	// Assert
+	if (actualException != expectedException) {
+		throw std::runtime_error("ObjectFactory: Duplicate object type should throw");
+	}
+}
+
+void objectFactoryEmptyConstructorTest() {
+	// Setup
+	ObjectFactory factory;
+	std::function<std::unique_ptr<BasicMenu>(const std::string&, const ObjectFactory::Context&)> constructor;
+	const bool expectedException = true;
+
+	// Act
+	const bool actualException = TestExceptions::throwsException<std::invalid_argument>([&]() {
+		factory.registerType<BasicMenu>("BasicMenu", constructor);
+	});
+
+	// Assert
+	if (actualException != expectedException) {
+		throw std::runtime_error("ObjectFactory: Empty constructor should throw");
+	}
+}
+
+void objectFactoryUnknownTypeTest() {
+	// Setup
+	ObjectFactory factory;
+	ObjectFactory::Context context;
+	const bool expectedException = true;
+
+	// Act
+	const bool actualException = TestExceptions::throwsException<std::invalid_argument>([&]() {
+		factory.createObject<BasicMenu>("missing", "menu.txt", context);
+	});
+
+	// Assert
+	if (actualException != expectedException) {
+		throw std::runtime_error("ObjectFactory: Unknown object type should throw");
+	}
+}
+
+void objectFactoryNullObjectTest() {
+	// Setup
+	ObjectFactory factory;
+	ObjectFactory::Context context;
+	factory.registerType<BasicMenu>("BasicMenu", [](const std::string&, const ObjectFactory::Context&) {
+		return std::unique_ptr<BasicMenu>();
+	});
+	const bool expectedException = true;
+
+	// Act
+	const bool actualException = TestExceptions::throwsException<std::runtime_error>([&]() {
+		factory.createObject<BasicMenu>("BasicMenu", "menu.txt", context);
+	});
+
+	// Assert
+	if (actualException != expectedException) {
+		throw std::runtime_error("ObjectFactory: An empty constructed object should throw");
+	}
+}
+
+void basicMenuUniquePointerTransferTest() {
+	// Setup
+	auto menu = std::make_unique<BasicMenu>();
+	initializeMenu(*menu);
+	const BasicMenu* expectedMenu = menu.get();
+	const sf::Texture* expectedTexture = &menu->getTexture();
+
+	// Act
+	auto transferredMenu = std::move(menu);
+	const BasicMenu* actualMenu = transferredMenu.get();
+	const sf::Texture* actualTexture = transferredMenu->getCenterSprite().getTexture();
+
+	// Assert
+	if (actualMenu != expectedMenu || actualTexture != expectedTexture) {
+		throw std::runtime_error("BasicMenuTest: Pointer transfer changed the menu or sprite texture");
 	}
 }
 
