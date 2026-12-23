@@ -34,9 +34,20 @@ void BasicMenu::initButtons() {
 }
 
 
+// Adds a button whose layout follows the center slice.
+void BasicMenu::addAnchoredButton(std::unique_ptr<BaseButton> button, sf::Vector2f anchor, sf::Vector2f selfAnchor, sf::Vector2f scale) {
+	const size_t index = this->getButtons().size();
+	this->addButton(std::move(button));
+	buttonLayouts.push_back({ index, anchor, selfAnchor, scale });
+}
+
 // ------------------ Setters ------------------	
 void BasicMenu::setMenuPosition(sf::Vector2f position) {
 	this->setPosition(position.x, position.y);
+	if (!buttonLayouts.empty()) {
+		this->updateButtons();
+		return;
+	}
 	int numOfButtons = this->getButtons().size();
 	if (0 < this->getButtons().size()) {
 		float placementY = 0;
@@ -49,6 +60,14 @@ void BasicMenu::setMenuPosition(sf::Vector2f position) {
 		}
 	}
 }
+// Resizes the slices and updates definition-based button layouts.
+void BasicMenu::setSize(sf::Vector2f size) {
+	NineSliceComponent::setSize(size);
+	if (!buttonLayouts.empty()) {
+		this->updateButtons();
+	}
+}
+
 // ------------------ Getters ------------------
 sf::Vector2f BasicMenu::getPoint(int index) {
 	if (index < 0 || index >= 4) {
@@ -198,12 +217,27 @@ bool BasicMenu::handleButtonsPressed(sf::Vector2i mousePos) {
 			}
 		}
 	}
-	
+	return false;
 }
 
 // ---------------------------- Private -----------------------------
 // ----------------- Actions -------------
 void BasicMenu::updateButtons() {
+	if (!buttonLayouts.empty()) {
+		const sf::RectangleShape& middle = this->getSpritePartition(4);
+		const sf::FloatRect bounds(middle.getPosition(), middle.getSize());
+		for (const ButtonLayout& layout : buttonLayouts) {
+			const sf::Vector2f size(bounds.width * layout.scale.x, bounds.height * layout.scale.y);
+			auto& button = this->getButtons().at(layout.buttonIndex);
+			if (!button) {
+				throw std::runtime_error("BasicMenu: Anchored button is missing");
+			}
+			button->setSize(size);
+			button->setPosition(sf::Vector2f(bounds.left + bounds.width * layout.anchor.x - size.x * layout.selfAnchor.x,
+				bounds.top + bounds.height * layout.anchor.y - size.y * layout.selfAnchor.y));
+		}
+		return;
+	}
 	int numOfButtons = this->getButtons().size();
 	if (0 < numOfButtons) {
 		

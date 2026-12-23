@@ -23,10 +23,12 @@ public:
 	void initBasicMenuByRectangleShape(sf::Vector2f position, float width, float height);	
 	
 	void initButtons();
+	void addAnchoredButton(std::unique_ptr<BaseButton> button, sf::Vector2f anchor, sf::Vector2f selfAnchor, sf::Vector2f scale);
 
 	// ------------------ Setters ------------------
 
 	void setMenuPosition(sf::Vector2f position	);
+	void setSize(sf::Vector2f size);
 
 	// ------------------ Getters ------------------
 	//sf::RectangleShape& getMenuShape();
@@ -71,6 +73,13 @@ private:
 
 	
 	bool showSpritePartition = false;
+	struct ButtonLayout {
+		size_t buttonIndex;
+		sf::Vector2f anchor;
+		sf::Vector2f selfAnchor;
+		sf::Vector2f scale;
+	};
+	std::vector<ButtonLayout> buttonLayouts;
 
 	// ------------------ Initialization ------------------
 

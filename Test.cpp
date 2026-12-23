@@ -593,8 +593,14 @@ int main(int argc, char* argv[]) {
 	runTest("Asset manager create object without context Test", assetManagerCreateObjectWithoutContextTest);
 	runTest("Asset manager create object partial context Test", assetManagerCreateObjectPartialContextTest);
 	runTest("Asset manager create pause menu Test", assetManagerCreatePauseMenuTest);
-	runTest("Asset manager create pause menu missing window Test", assetManagerCreatePauseMenuMissingWindowTest);
+	runTest("Asset manager create pause menu default window Test", assetManagerCreatePauseMenuMissingWindowTest);
+	runTest("Asset manager pause menu size override Test", assetManagerPauseMenuSizeOverrideTest);
+	runTest("Asset manager pause menu default actions Test", assetManagerPauseMenuDefaultActionsTest);
+	runTest("Asset manager pause menu button drag Test", assetManagerPauseMenuButtonDragTest);
+	runTest("Asset manager pause menu button resize Test", assetManagerPauseMenuButtonResizeTest);
 	runTest("Asset manager create pause menu action Test", assetManagerCreatePauseMenuActionTest);
+	runTest("Asset manager pause menu close action override Test", assetManagerPauseMenuCloseActionOverrideTest);
+	runTest("Asset manager pause menu required action Test", assetManagerPauseMenuRequiredActionTest);
 	runTest("Asset manager create object errors Test", assetManagerCreateObjectErrorsTest);
 
 	// Number of failed tests

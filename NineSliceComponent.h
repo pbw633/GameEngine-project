@@ -15,6 +15,7 @@ public:
 	void initSpriteOffsets();
 	//------------------ Setters ---------------------
 	void setPosition(float x, float y) override;
+	void setSize(sf::Vector2f size);
 	//------------------ Getters ---------------------
 	sf::RectangleShape& getSpritePartition(int index);
 	std::vector<sf::RectangleShape>& getSpritePartitions();

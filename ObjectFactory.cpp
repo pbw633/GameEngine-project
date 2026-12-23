@@ -119,18 +119,25 @@ std::unique_ptr<BasicMenu> ObjectFactory::createBasicMenu(const std::string& def
 		if (DefinitionReader::readInteger(definition.at("formatVersion")) != 1 || definition.at("type").get<std::string>() != "BasicMenu") {
 			throw std::runtime_error("ObjectFactory: Expected a version 1 BasicMenu definition");
 		}
-		if (definition.at("id").get<std::string>().empty() || context.windowSize.x == 0 || context.windowSize.y == 0) {
-			throw std::runtime_error("ObjectFactory: Menu id and window size are required");
+		if (definition.at("id").get<std::string>().empty()) {
+			throw std::runtime_error("ObjectFactory: Menu id is required");
 		}
 		const auto& properties = definition.at("properties");
-		DefinitionReader::checkFields(properties, { "texture", "partitionX", "partitionY", "position", "initiallyOpen" });
+		DefinitionReader::checkFields(properties, { "texture", "partitionX", "partitionY", "position", "initiallyOpen", "size", "defaultWindowSize" });
+		sf::Vector2f windowSize(static_cast<float>(context.windowSize.x), static_cast<float>(context.windowSize.y));
+		if (context.windowSize.x == 0 && context.windowSize.y == 0 && properties.contains("defaultWindowSize")) {
+			windowSize = DefinitionReader::readVector(properties.at("defaultWindowSize"));
+		}
+		if (windowSize.x <= 0.f || windowSize.y <= 0.f) {
+			throw std::runtime_error("ObjectFactory: Menu requires a positive window size");
+		}
 		const auto& position = properties.at("position");
 		DefinitionReader::checkFields(position, { "relativeTo", "anchor" });
 		if (position.at("relativeTo").get<std::string>() != "window") {
 			throw std::runtime_error("ObjectFactory: Menu position must be relative to window");
 		}
 		const sf::Vector2f anchor = DefinitionReader::readVector(position.at("anchor"));
-		const sf::Vector2f menuPosition(context.windowSize.x * anchor.x, context.windowSize.y * anchor.y);
+		const sf::Vector2f menuPosition(windowSize.x * anchor.x, windowSize.y * anchor.y);
 		if (!std::isfinite(menuPosition.x) || !std::isfinite(menuPosition.y)) {
 			throw std::runtime_error("ObjectFactory: Menu position must be finite");
 		}
@@ -139,6 +146,29 @@ std::unique_ptr<BasicMenu> ObjectFactory::createBasicMenu(const std::string& def
 		menu->initPartition(DefinitionReader::readVector(properties.at("partitionX")), DefinitionReader::readVector(properties.at("partitionY")));
 		menu->initSprites();
 		menu->initSpriteOffsets();
+		if (!std::isfinite(context.menuSize.x) || !std::isfinite(context.menuSize.y) ||
+			context.menuSize.x < 0.f || context.menuSize.y < 0.f) {
+			throw std::runtime_error("ObjectFactory: Menu size overrides must be nonnegative and finite");
+		}
+		if (properties.contains("size") || context.menuSize.x > 0.f || context.menuSize.y > 0.f) {
+			sf::Vector2f resolvedSize(menu->getTextureWidth(), menu->getTextureHeight());
+			if (properties.contains("size")) {
+				const auto& menuSize = properties.at("size");
+				DefinitionReader::checkFields(menuSize, { "relativeTo", "scale" });
+				if (menuSize.at("relativeTo").get<std::string>() != "window") {
+					throw std::runtime_error("ObjectFactory: Menu size must be relative to window");
+				}
+				const sf::Vector2f scale = DefinitionReader::readVector(menuSize.at("scale"));
+				resolvedSize = sf::Vector2f(windowSize.x * scale.x, windowSize.y * scale.y);
+			}
+			if (context.menuSize.x > 0.f) {
+				resolvedSize.x = context.menuSize.x;
+			}
+			if (context.menuSize.y > 0.f) {
+				resolvedSize.y = context.menuSize.y;
+			}
+			menu->setSize(resolvedSize);
+		}
 		menu->setMenuPosition(menuPosition);
 		menu->setToggleMenuStatus(properties.at("initiallyOpen").get<bool>());
 
@@ -147,9 +177,20 @@ std::unique_ptr<BasicMenu> ObjectFactory::createBasicMenu(const std::string& def
 			throw std::runtime_error("ObjectFactory: Menu children must be an array");
 		}
 		for (const auto& child : children) {
-			DefinitionReader::checkFields(child, { "id", "type", "properties", "actions" });
+			DefinitionReader::checkFields(child, { "id", "type", "properties", "actions", "optionalAction" });
 			if (child.at("id").get<std::string>().empty() || child.at("type").get<std::string>() != "BasicButton") {
 				throw std::runtime_error("ObjectFactory: Expected a named BasicButton child");
+			}
+			const auto& actions = child.at("actions");
+			DefinitionReader::checkFields(actions, { "pressed" });
+			const std::string actionName = actions.at("pressed").get<std::string>();
+			if (actionName.empty()) {
+				throw std::runtime_error("ObjectFactory: Button action cannot be empty");
+			}
+			const bool optionalAction = child.contains("optionalAction") && child.at("optionalAction").get<bool>();
+			const auto action = context.actions.find(actionName);
+			if (action == context.actions.end() && optionalAction && actionName != "closeMenu") {
+				continue;
 			}
 			const auto& buttonProperties = child.at("properties");
 			DefinitionReader::checkFields(buttonProperties, { "position", "size", "text", "font", "textSize", "textColor", "showButtonShape" });
@@ -192,15 +233,24 @@ std::unique_ptr<BasicMenu> ObjectFactory::createBasicMenu(const std::string& def
 			button->initTextColor(sf::Color(rgba[0], rgba[1], rgba[2], rgba[3]));
 			button->setShowButtonStatus(buttonProperties.at("showButtonShape").get<bool>());
 			button->setPosition(location);
-			const auto& actions = child.at("actions");
-			DefinitionReader::checkFields(actions, { "pressed" });
-			const std::string actionName = actions.at("pressed").get<std::string>();
-			const auto action = context.actions.find(actionName);
-			if (action == context.actions.end() || !action->second) {
+			if (action != context.actions.end()) {
+				if (!action->second) {
+					throw std::runtime_error("ObjectFactory: Empty action: " + actionName);
+				}
+				button->setButtonMethod(action->second);
+			}
+			else if (actionName == "closeMenu") {
+				BasicMenu* target = menu.get();
+				button->setButtonMethod([target]() {
+					if (target->getToggleState()) {
+						target->toggleMenuStatus();
+					}
+				});
+			}
+			else {
 				throw std::runtime_error("ObjectFactory: Missing action: " + actionName);
 			}
-			button->setButtonMethod(action->second);
-			menu->addButton(std::move(button));
+			menu->addAnchoredButton(std::move(button), buttonAnchor, selfAnchor, scale);
 		}
 		return menu;
 	}

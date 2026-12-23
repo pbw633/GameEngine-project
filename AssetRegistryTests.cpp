@@ -893,16 +893,10 @@ void assetManagerCreateObjectPartialContextTest() {
 
 void assetManagerCreatePauseMenuTest() {
 	// Setup
-	BasicMenu expected;
-	expected.initTexture("Textures/Menu/pauseMenu.png");
-	expected.initPartition({ 0.21f, 0.79f }, { 0.18f, 0.75f });
-	expected.initSprites();
-	expected.initSpriteOffsets();
-	expected.setMenuPosition({ 950.f, 500.f });
-	expected.initButtons();
 	ObjectFactory::Context context;
-	context.windowSize = { 1900, 1000 };
+	context.windowSize = { 1200, 900 };
 	context.actions["closeWindow"] = []() {};
+	const sf::Vector2f expectedSize(960.f, 540.f);
 
 	// Act
 	std::unique_ptr<BasicMenu> actual;
@@ -910,33 +904,127 @@ void assetManagerCreatePauseMenuTest() {
 		AssetManager assets;
 		actual = assets.createObject<BasicMenu>("PauseMenu", context);
 	}
+	if (actual->getButtons().size() != 2) {
+		throw std::runtime_error("Pause menu must have two buttons");
+	}
+	const sf::RectangleShape& first = actual->getSpritePartition(0);
+	const sf::RectangleShape& last = actual->getSpritePartition(8);
+	const sf::RectangleShape& center = actual->getSpritePartition(4);
+	const sf::FloatRect topLeft(first.getPosition(), first.getSize());
+	const sf::FloatRect bottomRight(last.getPosition(), last.getSize());
+	const sf::FloatRect middle(center.getPosition(), center.getSize());
+	const auto& top = static_cast<BasicButton&>(*actual->getButtons()[0]).getButtonShape().getGlobalBounds();
+	const auto& bottom = static_cast<BasicButton&>(*actual->getButtons()[1]).getButtonShape().getGlobalBounds();
 
 	// Assert
-	if (actual->getToggleState() || actual->getButtons().size() != 1 ||
-		actual->getCenterSprite().getGlobalBounds() != expected.getCenterSprite().getGlobalBounds() ||
-		actual->getButtons()[0]->getSize() != expected.getButtons()[0]->getSize() ||
-		actual->getButtons()[0]->getTextPosition() != expected.getButtons()[0]->getTextPosition() ||
-		actual->getButtons()[0]->getText().getString() != expected.getButtons()[0]->getText().getString() ||
+	if (actual->getToggleState() || actual->getButtons().size() != 2 ||
+		std::abs(bottomRight.left + bottomRight.width - topLeft.left - expectedSize.x) > 0.01f ||
+		std::abs(bottomRight.top + bottomRight.height - topLeft.top - expectedSize.y) > 0.01f ||
+		std::abs(top.top - middle.top) > 0.01f ||
+		std::abs(bottom.top + bottom.height - (middle.top + middle.height)) > 0.01f ||
+		top.top + top.height > bottom.top || bottom.top + bottom.height > actual->getSpritePartition(7).getPosition().y + 0.01f ||
 		actual->getCenterSprite().getTexture() != &actual->getTexture()) {
-		throw std::runtime_error("Created pause menu differs from the original menu");
+		throw std::runtime_error("Created pause menu has incorrect geometry or ownership");
 	}
 }
 
 void assetManagerCreatePauseMenuMissingWindowTest() {
 	// Setup
 	AssetManager assets;
-	ObjectFactory::Context context;
-	context.actions["closeWindow"] = []() {};
-	const bool expected = true;
+	const sf::Vector2f expectedSize(1520.f, 600.f);
 
 	// Act
-	const bool actual = TestExceptions::throwsException<std::runtime_error>([&]() {
-		assets.createObject<BasicMenu>("PauseMenu", context);
-	});
+	auto menu = assets.createObject<BasicMenu>("PauseMenu");
+	const sf::RectangleShape& first = menu->getSpritePartition(0);
+	const sf::RectangleShape& last = menu->getSpritePartition(8);
+	const sf::Vector2f actualSize(last.getPosition() + last.getSize() - first.getPosition());
 
 	// Assert
-	if (actual != expected) {
-		throw std::runtime_error("Pause menu accepted a missing window size");
+	if (std::abs(actualSize.x - expectedSize.x) > 0.01f || std::abs(actualSize.y - expectedSize.y) > 0.01f) {
+		throw std::runtime_error("Pause menu did not use its default window size");
+	}
+}
+
+void assetManagerPauseMenuSizeOverrideTest() {
+	// Setup
+	AssetManager assets;
+	ObjectFactory::Context context;
+	context.menuSize = { 700.f, 0.f };
+	const sf::Vector2f expectedSize(700.f, 600.f);
+
+	// Act
+	auto menu = assets.createObject<BasicMenu>("PauseMenu", context);
+	const sf::RectangleShape& first = menu->getSpritePartition(0);
+	const sf::RectangleShape& last = menu->getSpritePartition(8);
+	const sf::Vector2f actualSize(last.getPosition() + last.getSize() - first.getPosition());
+
+	// Assert
+	if (std::abs(actualSize.x - expectedSize.x) > 0.01f || std::abs(actualSize.y - expectedSize.y) > 0.01f) {
+		throw std::runtime_error("Pause menu size override or default height was not applied");
+	}
+}
+
+void assetManagerPauseMenuDefaultActionsTest() {
+	// Setup
+	AssetManager assets;
+	auto menu = assets.createObject<BasicMenu>("PauseMenu");
+	menu->setToggleMenuStatus(true);
+	const sf::FloatRect middle = menu->getSpritePartition(4).getGlobalBounds();
+	const sf::Vector2i exitPoint(static_cast<int>(middle.left + middle.width / 2), static_cast<int>(middle.top + middle.height * 0.1f));
+	const sf::Vector2i resumePoint(static_cast<int>(middle.left + middle.width / 2), static_cast<int>(middle.top + middle.height * 0.9f));
+
+	// Act
+	const bool exitPressed = menu->handleButtonsPressed(exitPoint);
+	const bool resumePressed = menu->handleButtonsPressed(resumePoint);
+
+	// Assert
+	if (menu->getButtons().size() != 1 || exitPressed || !resumePressed || menu->getToggleState()) {
+		throw std::runtime_error("Default pause menu should only have a working close-menu button");
+	}
+}
+
+void assetManagerPauseMenuButtonDragTest() {
+	// Setup
+	AssetManager assets;
+	auto menu = assets.createObject<BasicMenu>("PauseMenu");
+	menu->toggleMenuDecomposition();
+	menu->setDraggedStatus(true);
+	const sf::RectangleShape& lower = menu->getSpritePartition(7);
+	const sf::Vector2i dragPoint(static_cast<int>(lower.getPosition().x + lower.getSize().x / 2.f),
+		static_cast<int>(lower.getPosition().y + lower.getSize().y / 2.f - 15.f));
+	const float previousBottom = lower.getPosition().y;
+
+	// Act
+	menu->handleByDrag(dragPoint);
+	const sf::RectangleShape& middle = menu->getSpritePartition(4);
+	const sf::FloatRect bottom = static_cast<BasicButton&>(*menu->getButtons()[0]).getButtonShape().getGlobalBounds();
+
+	// Assert
+	if (menu->getSpritePartition(7).getPosition().y >= previousBottom ||
+		std::abs(bottom.top + bottom.height - (middle.getPosition().y + middle.getSize().y)) > 0.01f ||
+		bottom.top + bottom.height > menu->getSpritePartition(7).getPosition().y + 0.01f) {
+		throw std::runtime_error("Bottom button did not stay inside the center slice after dragging");
+	}
+}
+
+void assetManagerPauseMenuButtonResizeTest() {
+	// Setup
+	AssetManager assets;
+	auto menu = assets.createObject<BasicMenu>("PauseMenu");
+	const sf::Vector2f expectedSize(800.f, 500.f);
+
+	// Act
+	menu->setSize(expectedSize);
+	const sf::RectangleShape& first = menu->getSpritePartition(0);
+	const sf::RectangleShape& last = menu->getSpritePartition(8);
+	const sf::Vector2f actualSize(last.getPosition() + last.getSize() - first.getPosition());
+	const sf::FloatRect bottom = static_cast<BasicButton&>(*menu->getButtons()[0]).getButtonShape().getGlobalBounds();
+	const float lowerEdge = menu->getSpritePartition(7).getPosition().y;
+
+	// Assert
+	if (std::abs(actualSize.x - expectedSize.x) > 0.01f || std::abs(actualSize.y - expectedSize.y) > 0.01f ||
+		std::abs(bottom.top + bottom.height - lowerEdge) > 0.01f) {
+		throw std::runtime_error("Pause menu resize did not keep its button inside the center slice");
 	}
 }
 
@@ -957,8 +1045,58 @@ void assetManagerCreatePauseMenuActionTest() {
 	const bool pressed = menu->handleButtonsPressed(point);
 
 	// Assert
-	if (!pressed || !invoked) {
+	if (!pressed || !invoked || menu->getButtons().size() != 2 || !menu->getToggleState()) {
 		throw std::runtime_error("Created pause menu did not invoke the supplied action");
+	}
+}
+
+void assetManagerPauseMenuCloseActionOverrideTest() {
+	// Setup
+	AssetManager assets;
+	ObjectFactory::Context context;
+	bool invoked = false;
+	context.actions["closeMenu"] = [&invoked]() { invoked = true; };
+	auto menu = assets.createObject<BasicMenu>("PauseMenu", context);
+	menu->setToggleMenuStatus(true);
+	const sf::FloatRect middle = menu->getCenterSprite().getGlobalBounds();
+	const sf::Vector2i point(static_cast<int>(middle.left + middle.width / 2), static_cast<int>(middle.top + middle.height * 0.9f));
+
+	// Act
+	const bool pressed = menu->handleButtonsPressed(point);
+
+	// Assert
+	if (!pressed || !invoked || !menu->getToggleState()) {
+		throw std::runtime_error("Supplied close-menu callback was not used");
+	}
+}
+
+void assetManagerPauseMenuRequiredActionTest() {
+	// Setup
+	TemporaryFile definition;
+	std::ifstream input("Assets/AssetConstruction/Menus/PauseMenu.txt");
+	if (!input) {
+		throw std::runtime_error("Could not read pause menu definition");
+	}
+	const std::string source((std::istreambuf_iterator<char>(input)), std::istreambuf_iterator<char>());
+	std::string requiredDefinition = source;
+	const std::string optional = "\"optionalAction\": true";
+	const size_t position = requiredDefinition.find(optional);
+	if (position == std::string::npos) {
+		throw std::runtime_error("Optional action setting is missing");
+	}
+	requiredDefinition.replace(position, optional.size(), "\"optionalAction\": false");
+	writeRegistry(definition.path, requiredDefinition);
+	ObjectFactory::Context context;
+	const bool expected = true;
+
+	// Act
+	const bool actual = TestExceptions::throwsException<std::runtime_error>([&]() {
+		ObjectFactory::createBasicMenu(definition.path, context, "Assets/Registry/AssetRegistry.txt");
+	});
+
+	// Assert
+	if (actual != expected) {
+		throw std::runtime_error("Required missing button action should fail");
 	}
 }
 
@@ -987,7 +1125,15 @@ void assetManagerCreateObjectErrorsTest() {
 	}
 	AssetManager defaults;
 	errors.push_back(TestExceptions::throwsException<std::invalid_argument>([&]() { defaults.createObject<BasicButton>("PauseMenu", context); }));
+	context.windowSize = { 100, 0 };
 	errors.push_back(TestExceptions::throwsException<std::runtime_error>([&]() { defaults.createObject<BasicMenu>("PauseMenu", context); }));
+	context.windowSize = { 1900, 1000 };
+	context.menuSize = { -1.f, 0.f };
+	errors.push_back(TestExceptions::throwsException<std::runtime_error>([&]() { defaults.createObject<BasicMenu>("PauseMenu", context); }));
+	context.menuSize = {};
+	context.actions["closeWindow"] = {};
+	errors.push_back(TestExceptions::throwsException<std::runtime_error>([&]() { defaults.createObject<BasicMenu>("PauseMenu", context); }));
+	context.actions.clear();
 	writeRegistry(registry.path, "[objects]\nitem=" + definition.path + ".missing\n");
 	errors.push_back(TestExceptions::throwsException<std::runtime_error>([&]() { assets.createObject<BasicMenu>("item", context); }));
 	writeRegistry(registry.path, "[objects]\nitem=Assets/AssetConstruction/Menus/PauseMenu.txt\n[textures]\nother=unused\n");

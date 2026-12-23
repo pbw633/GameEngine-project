@@ -16,6 +16,7 @@ class ObjectFactory {
 public:
 	struct Context {
 		sf::Vector2u windowSize{};
+		sf::Vector2f menuSize{};
 		std::map<std::string, std::function<void()>> actions;
 	};
 

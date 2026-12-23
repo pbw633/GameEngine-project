@@ -159,6 +159,40 @@ void NineSliceComponent::setPosition(float x, float y) {
 	
 	
 }
+// Sets the overall size while keeping the corner slices unscaled.
+void NineSliceComponent::setSize(sf::Vector2f size) {
+	if (subSprites.size() != 9 || spriteOffsets.size() != 9 || spritePartitions.size() != 9) {
+		throw std::runtime_error("NineSliceComponent::setSize:: Slices are not initialized");
+	}
+	const float left = static_cast<float>(subSprites[3].getTextureRect().width);
+	const float right = static_cast<float>(subSprites[5].getTextureRect().width);
+	const float top = static_cast<float>(subSprites[1].getTextureRect().height);
+	const float bottom = static_cast<float>(subSprites[7].getTextureRect().height);
+	const float sourceWidth = static_cast<float>(subSprites[4].getTextureRect().width);
+	const float sourceHeight = static_cast<float>(subSprites[4].getTextureRect().height);
+	if (!std::isfinite(size.x) || !std::isfinite(size.y) || sourceWidth <= 0.f || sourceHeight <= 0.f ||
+		size.x <= left + right || size.y <= top + bottom) {
+		throw std::invalid_argument("NineSliceComponent::setSize:: Size must exceed the border dimensions");
+	}
+	const sf::FloatRect oldCenter = subSprites[4].getGlobalBounds();
+	const sf::Vector2f center(oldCenter.left + oldCenter.width / 2.f, oldCenter.top + oldCenter.height / 2.f);
+	const float middleWidth = size.x - left - right;
+	const float middleHeight = size.y - top - bottom;
+	for (int row = 0; row < 3; ++row) {
+		for (int col = 0; col < 3; ++col) {
+			const int index = row * 3 + col;
+			const float scaleX = col == 1 ? middleWidth / sourceWidth : 1.f;
+			const float scaleY = row == 1 ? middleHeight / sourceHeight : 1.f;
+			subSprites[index].setScale(scaleX, scaleY);
+			spritePartitions[index].setSize(sf::Vector2f(subSprites[index].getTextureRect().width * scaleX,
+				subSprites[index].getTextureRect().height * scaleY));
+			spriteOffsets[index] = sf::Vector2f(col == 0 ? -left : (col == 1 ? 0.f : middleWidth),
+				row == 0 ? -top : (row == 1 ? 0.f : middleHeight));
+		}
+	}
+	this->setPosition(center.x, center.y);
+}
+
 // ------------------ Getters ------------------
 sf::RectangleShape& NineSliceComponent::getSpritePartition(int index) {
 	if (index < 0 || index >= 9) {
